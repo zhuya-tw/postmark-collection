@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-30T09:32:10+08:00",
-  "update_status": "排程同步成功：本次取得 22 場，累計收錄 27 場（含歷史紀錄）",
+  "updated_at": "2026-11-30T13:25:15+08:00",
+  "update_status": "排程同步成功：本次取得 23 場，累計收錄 28 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "items": [
     {
@@ -319,6 +319,19 @@
       "image_url": "images/cache/57d60bebb2931c3f4f86.jpg",
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13359&ID=507",
       "venue_note": "高雄大遠百1樓廣場（高雄市苓雅區三多四路21號）（郵件請寄新興郵局集郵服務中心）(主辦局:高雄郵局)(局贈封:無)(10時30分至16時)",
+      "source_description": "中華郵政臨時郵局戳圖公告"
+    },
+    {
+      "id": "post-13363",
+      "date": "2026-12-12",
+      "region": "桃園",
+      "title": "2026憲光二村憲兵節",
+      "recipient": "桃園郵局集郵服務中心",
+      "address": "330005桃園市桃園區成功路一段51號",
+      "address_status": "官網明列",
+      "image_url": "images/cache/28d32e083f05b4879593.jpg",
+      "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13363&ID=507",
+      "venue_note": "憲光二村眷村文化園區（龜山區大同路138巷內（郵件請寄：330005桃園市桃園區成功路一段51號桃園郵局集郵服務中心）(主辦局:桃園郵局)(局贈封:無)(12時至17時)",
       "source_description": "中華郵政臨時郵局戳圖公告"
     },
     {
