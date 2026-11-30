@@ -136,6 +136,15 @@
       "precision": "校園參考點，非穿堂精確位置",
       "venue": "新北市三重區五華國小一心樓1樓穿堂"
     },
+    "post-13364": {
+      "name": "新竹樹林頭郵局",
+      "lat": 24.820529,
+      "lon": 120.960615,
+      "county": "新竹市",
+      "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
+      "precision": "郵局參考點",
+      "venue": "新竹樹林頭郵局營業廳（新竹市東大路2段449號）"
+    },
     "post-13351": {
       "name": "新興郵局",
       "lat": 22.631026,
