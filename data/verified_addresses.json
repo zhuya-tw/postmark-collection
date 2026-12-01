@@ -128,5 +128,12 @@
     "address_source_url": "https://www.post.gov.tw/post/internet/I_location/post.jsp?ID=1302&prsb_no=005128-6",
     "address_checked_at": "2026-11-12",
     "address_note": "本場公告指定郵件寄阿里山郵局；地址與中華郵政現行營業據點資料核對。"
+  },
+  "post-13362": {
+    "recipient": "臺南集郵中心",
+    "address": "704401 臺南市北區成功路6號2樓",
+    "address_status": "已核對官方收件單位及地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13362&ID=507",
+    "address_checked_at": "2026-12-01"
   }
 }

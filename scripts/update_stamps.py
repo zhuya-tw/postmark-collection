@@ -192,7 +192,53 @@ def request_window(start,end):
 
 def compact_region(s):return re.sub(r'[\s※＊*]+','',s or '')
 def stamp_key(x):return (x['date'],compact_region(x.get('region','')),x['title'].strip())
-def soft_key(x):return (x['date'],x['title'].strip())
+
+
+
+def official_id(item):
+    match = re.search(r'(?:[?&])temp_sn=(\d+)(?:[&#]|$)', item.get('official_url', ''))
+    return 'post-' + match[1] if match else None
+
+
+def previous_record(item, by_id, by_key):
+    # Official detail IDs identify events. Same names/dates never identify them.
+    for previous in (by_id.get(item['id']), by_key.get(stamp_key(item))):
+        if not previous:
+            continue
+        source_id = official_id(previous)
+        if source_id and source_id != item['id']:
+            continue
+        if re.fullmatch(r'post-\d+', previous['id']) and previous['id'] != item['id']:
+            continue
+        return previous
+    return None
+
+
+def merge_record(item, previous, verified):
+    item = item.copy()
+    if previous:
+        same_recipient = (not item.get('recipient') or
+                          re.sub(r'\s+', '', item['recipient']).replace('台', '臺') ==
+                          re.sub(r'\s+', '', previous.get('recipient', '')).replace('台', '臺'))
+        if same_recipient:
+            for field in ('recipient', 'address', 'address_status'):
+                if (not item.get(field)) or (field == 'address_status' and item[field] in
+                        ('待確認', '僅列收件單位，地址待確認')):
+                    item[field] = previous.get(field, item.get(field, ''))
+        if not item.get('image_url'):
+            item['image_url'] = previous.get('image_url', '')
+        if item['official_url'] == BASE and previous.get('official_url'):
+            item['official_url'] = previous['official_url']
+        # Preserve legacy date-based links only for the same official event.
+        if previous['id'] != item['id']:
+            item['id'] = previous['id']
+    override = verified.get(item['id'])
+    if override:
+        for field in ('recipient', 'address', 'address_status', 'address_source_url',
+                      'address_checked_at', 'address_note'):
+            if override.get(field):
+                item[field] = override[field]
+    return item
 
 
 def image_bytes(raw):
@@ -233,8 +279,6 @@ def main():
     verified=json.loads(VERIFIED.read_text('utf-8')) if VERIFIED.exists() else {}
     by_id={x['id']:x for x in saved}
     by_key={stamp_key(x):x for x in saved}
-    by_soft={}
-    for x in saved:by_soft.setdefault(soft_key(x),[]).append(x)
     start,end=TODAY-timedelta(days=10),TODAY+timedelta(days=365)
     latest=[]
     for lo,hi in date_ranges(start,end):
@@ -244,23 +288,8 @@ def main():
     if not latest:raise RuntimeError('全部查詢均為 0 場，為避免清空資料，停止更新')
     merged={x['id']:x.copy() for x in saved}  # keep history
     for item in latest:
-        prev=by_id.get(item['id']) or by_key.get(stamp_key(item))
-        if not prev and len(by_soft.get(soft_key(item),[]))==1:
-            prev=by_soft[soft_key(item)][0]
-        if prev:
-            # Prefer existing confirmed recipient/address; do not overwrite with a guessed 901 branch.
-            for field in ('recipient','address','address_status'):
-                if (not item.get(field)) or (field=='address_status' and item[field] in ('待確認','僅列收件單位，地址待確認')):
-                    item[field]=prev.get(field,item.get(field,''))
-            if not item.get('image_url'):item['image_url']=prev.get('image_url','')
-            if item['official_url']==BASE and prev.get('official_url'):
-                item['official_url']=prev['official_url']
-            if prev['id']!=item['id']:
-                item['id']=prev['id']
-        override=verified.get(item['id'])
-        if override:
-            for field in ('recipient','address','address_status','address_source_url','address_checked_at','address_note'):
-                if override.get(field):item[field]=override[field]
+        prev = previous_record(item, by_id, by_key)
+        item = merge_record(item, prev, verified)
         # A migrated JSON may reference a cache file not present in this checkout.
         # Re-fetch its official detail image rather than silently dropping the picture.
         if item.get('image_url', '').startswith('images/') and not (ROOT / item['image_url']).is_file():

@@ -9,6 +9,7 @@ import time
 from zoneinfo import ZoneInfo
 from activity_locations import is_current_location
 from update_map import validate as validate_map
+from update_stamps import official_id
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -44,6 +45,8 @@ def validate(name, value, previous=None):
     for item in items:
         if not item.get('title') or not item.get('official_url', '').startswith('https://'):
             raise ValueError('名稱或官方來源缺漏')
+        if name == 'stamps' and re.fullmatch(r'post-\d+', item['id']) and official_id(item) not in (None, item['id']):
+            raise ValueError('活動編號與官方公告不一致，停止發布以免混用戳圖及收件資訊')
         start = date.fromisoformat(item['date'])
         if name == 'commemorative' and date.fromisoformat(item['end_date']) < start:
             raise ValueError('使用迄日早於起日')
