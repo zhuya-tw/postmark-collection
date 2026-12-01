@@ -26,6 +26,27 @@ def lookup(item, saved):
 
 
 class EventIdentityTest(unittest.TestCase):
+    def test_source_coverage_checks_identity_not_only_count(self):
+        first = event('post-13357', '桃園')
+        unrelated = event('post-13360', '臺北')
+        with self.assertRaisesRegex(ValueError, '合併後遺漏'):
+            update_site.validate('stamps', dict(items=[first, unrelated], source_ids=['post-13357', 'post-13362']))
+
+    def test_legacy_alias_cannot_duplicate_official_event(self):
+        first = event('post-13357', '桃園')
+        legacy = dict(first, id='legacy-link')
+        with self.assertRaisesRegex(ValueError, '多個編號'):
+            update_site.validate('stamps', dict(items=[first, legacy]))
+
+    def test_history_cannot_disappear(self):
+        first = event('post-13357', '桃園')
+        with self.assertRaisesRegex(ValueError, '歷史紀錄'):
+            update_site.validate('stamps', dict(items=[first]), dict(items=[event('post-13000', '臺南')]))
+
+    def test_source_coverage_accepts_preserved_legacy_link(self):
+        first = dict(event('post-13357', '桃園'), id='legacy-link')
+        update_site.validate('stamps', dict(items=[first], source_ids=['post-13357']))
+
     def test_same_name_same_day_different_regions_do_not_merge(self):
         taoyuan = event('post-13357', '桃園', '桃園郵局集郵服務中心')
         taoyuan.update(address='桃園地址', image_url='images/taoyuan.jpg')

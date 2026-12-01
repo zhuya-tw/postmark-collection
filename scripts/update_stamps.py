@@ -171,15 +171,15 @@ def request_window(start,end):
             for page in range(1,min(pages,60)+1):
                 html=first_html if page==1 else get(INDEX_URL,params=parameters(page))
                 parsed=parse_rows(html,start,end)
-                fresh=[r for r in parsed if (r['date'],r['region'],r['title']) not in seen]
+                fresh=[r for r in parsed if r['id'] not in seen]
                 if not fresh:
                     if page==1 and total and total>0:
                         raise RuntimeError(f'{start}–{end}: 官網回報 {total} 筆，但無法解析表格')
                     break
-                for item in fresh:seen.add((item['date'],item['region'],item['title']))
+                for item in fresh:seen.add(item['id'])
                 result.extend(fresh)
                 if len(parsed)<10:break
-            if total is not None and total>len(result):
+            if total is not None and total!=len(result):
                 raise RuntimeError(f'{start}–{end}: 網頁共 {total} 筆，但只抓到 {len(result)} 筆，避免不完整同步')
             candidates.append(result)
             if result:return result
@@ -306,11 +306,12 @@ def main():
     items=sorted(merged.values(),key=lambda x:(x['date'],x['region'],x['title']))
     payload={'updated_at':datetime.now(ZoneInfo('Asia/Taipei')).isoformat(timespec='seconds'),
              'update_status':f'排程同步成功：本次取得 {len(latest)} 場，累計收錄 {len(items)} 場（含歷史紀錄）',
-             'source_url':BASE,'items':items}
+             'source_url':BASE,'source_ids':sorted({official_id(x) or x['id'] for x in latest}),'items':items}
     temp=OUT.with_suffix('.tmp')
     temp.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n','utf-8')
     temp.replace(OUT)
     print(f'更新完成：{len(items)} 筆')
 
 if __name__=='__main__':main()
+
 

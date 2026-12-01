@@ -42,6 +42,17 @@ def validate(name, value, previous=None):
         raise ValueError('清單為空或格式不符')
     if len({item['id'] for item in items}) != len(items):
         raise ValueError('戳圖編號重複')
+    canonical = [(official_id(item) or item['id']) if name == 'stamps' else item['id'] for item in items]
+    if len(set(canonical)) != len(canonical):
+        raise ValueError('同一官方公告被收錄為多個編號')
+    expected = value.get('source_ids')
+    if expected is not None:
+        if not isinstance(expected, list) or not expected or len(set(expected)) != len(expected):
+            raise ValueError('官方清單編號格式不完整')
+        if not set(expected).issubset(canonical):
+            raise ValueError('官方清單有資料在合併後遺漏，保留前次資料待重查')
+    if previous and not {item['id'] for item in previous.get('items', [])}.issubset({item['id'] for item in items}):
+        raise ValueError('歷史紀錄在更新後遺漏，保留前次資料待重查')
     for item in items:
         if not item.get('title') or not item.get('official_url', '').startswith('https://'):
             raise ValueError('名稱或官方來源缺漏')

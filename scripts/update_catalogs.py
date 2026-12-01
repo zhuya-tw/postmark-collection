@@ -123,7 +123,7 @@ def update(name, kind):
                 item['unlisted'] = True
     previous.update((item['id'], item) for item in current)
     items = sorted(previous.values(), key=lambda item: (item['date'], item['title']), reverse=True)
-    snapshot = dict(updated_at=TODAY.isoformat(), items=items)
+    snapshot = dict(updated_at=TODAY.isoformat(), source_ids=sorted(current_ids), items=items)
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temp.replace(path)
