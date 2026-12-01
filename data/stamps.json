@@ -1,7 +1,29 @@
 {
-  "updated_at": "2026-12-01T17:03:31+08:00",
+  "updated_at": "2026-12-01T17:17:50+08:00",
   "update_status": "排程同步成功：本次取得 20 場，累計收錄 32 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
+  "source_ids": [
+    "post-13337",
+    "post-13338",
+    "post-13339",
+    "post-13340",
+    "post-13341",
+    "post-13342",
+    "post-13345",
+    "post-13351",
+    "post-13354",
+    "post-13356",
+    "post-13357",
+    "post-13358",
+    "post-13359",
+    "post-13360",
+    "post-13361",
+    "post-13362",
+    "post-13363",
+    "post-13364",
+    "post-13366",
+    "post-13367"
+  ],
   "items": [
     {
       "id": "post-13343",
