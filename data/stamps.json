@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-03T14:34:43+08:00",
-  "update_status": "排程同步成功：本次取得 17 場，累計收錄 32 場（含歷史紀錄）",
+  "updated_at": "2026-12-03T18:51:41+08:00",
+  "update_status": "排程同步成功：本次取得 18 場，累計收錄 33 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
     "post-13339",
@@ -19,7 +19,8 @@
     "post-13363",
     "post-13364",
     "post-13366",
-    "post-13367"
+    "post-13367",
+    "post-13368"
   ],
   "items": [
     {
@@ -408,6 +409,19 @@
       "image_url": "images/cache/b837f127e5d7c1641a13.jpg",
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13366&ID=507",
       "venue_note": "國立自然科學博物館（臺中市北區館前路1號）（郵件請寄:臺中民權路郵局）(主辦局:臺中民權路郵局)(局贈封:自印封(小封))(9時至15時)",
+      "source_description": "中華郵政臨時郵局戳圖公告"
+    },
+    {
+      "id": "post-13368",
+      "date": "2026-12-25",
+      "region": "花蓮",
+      "title": "2026花蓮幸福聖誕城",
+      "recipient": "",
+      "address": "花蓮國安郵局集郵服務中心(花蓮市中山路408號",
+      "address_status": "僅列收件地址，局名待確認",
+      "image_url": "images/cache/72484785fd32f875ff0f.jpg",
+      "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13368&ID=507",
+      "venue_note": "花蓮縣政府前石雕公園（郵件請寄:花蓮國安郵局集郵服務中心(花蓮市中山路408號)）(主辦局:花蓮郵局)(局贈封:無)(15時至17時)",
       "source_description": "中華郵政臨時郵局戳圖公告"
     },
     {
