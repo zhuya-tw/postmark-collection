@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T04:31:28+08:00",
+  "updated_at": "2026-12-07T08:44:37+08:00",
   "update_status": "排程同步成功：本次取得 15 場，累計收錄 33 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
@@ -413,9 +413,9 @@
       "date": "2026-12-25",
       "region": "花蓮",
       "title": "2026花蓮幸福聖誕城",
-      "recipient": "",
-      "address": "花蓮國安郵局集郵服務中心(花蓮市中山路408號",
-      "address_status": "僅列收件地址，局名待確認",
+      "recipient": "花蓮國安郵局集郵服務中心",
+      "address": "花蓮市中山路408號",
+      "address_status": "官網明列",
       "image_url": "images/cache/72484785fd32f875ff0f.jpg",
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13368&ID=507",
       "venue_note": "花蓮縣政府前石雕公園（郵件請寄:花蓮國安郵局集郵服務中心(花蓮市中山路408號)）(主辦局:花蓮郵局)(局贈封:無)(15時至17時)",
