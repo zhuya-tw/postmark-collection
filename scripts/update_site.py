@@ -82,6 +82,19 @@ def reconcile_addresses():
         # Only fill an explicitly named recipient, never use the event venue.
         recipient = item.get('recipient', '').strip()
         office = offices.get(normalize(recipient)) if recipient else None
+        announced_address = item.get('address', '').strip()
+        if recipient and announced_address and not re.match(r'^\d{3,6}\s', announced_address):
+            # Add postal information only when BOTH the named unit and the
+            # complete announced street address match an official office.
+            candidates = [entry for key, entry in offices.items()
+                if normalize(recipient).startswith(normalize(entry.get('name') or key))
+                and normalize(entry['address']).endswith(normalize(announced_address))]
+            addresses = {entry['address'] for entry in candidates}
+            if len(addresses) == 1:
+                item['announced_address'] = announced_address
+                item['address'] = candidates[0]['address']
+                item['address_source_url'] = candidates[0].get('source_url') or office_data['source_url']
+                item['address_status'] = '公告地址已核對官方郵遞區號'
         if office and not item.get('address'):
             item['address'] = office['address']
             item['address_status'] = '已核對官方收件單位及地址'

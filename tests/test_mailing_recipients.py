@@ -12,6 +12,21 @@ import update_site
 
 
 class MailingRecipientTest(unittest.TestCase):
+    def test_postcode_requires_recipient_and_exact_announced_address(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
+            update_site.atomic_write('stamps', dict(items=[
+                dict(recipient='花蓮國安郵局集郵服務中心', address='花蓮市中山路408號'),
+                dict(recipient='花蓮國安郵局集郵服務中心', address='花蓮市中山路999號'),
+                dict(recipient='', address='花蓮市中山路408號')]))
+            update_site.atomic_write('offices', dict(source_url='https://www.post.gov.tw/official.csv', offices={
+                '花蓮國安郵局': dict(name='花蓮國安郵局', address='970013 花蓮縣花蓮市中山路408號')}))
+            update_site.reconcile_addresses()
+            items = update_site.read('stamps')['items']
+            self.assertEqual(items[0]['address'], '970013 花蓮縣花蓮市中山路408號')
+            self.assertEqual(items[0]['recipient'], '花蓮國安郵局集郵服務中心')
+            self.assertEqual(items[1]['address'], '花蓮市中山路999號')
+            self.assertEqual(items[2]['address'], '花蓮市中山路408號')
+
     def test_keep_mailing_units_without_using_venue_or_organizer(self):
         stamps = [
             dict(recipient='台南集郵中心'),
