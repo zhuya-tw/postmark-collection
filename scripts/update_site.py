@@ -54,6 +54,8 @@ def validate(name, value, previous=None):
     if previous and not {item['id'] for item in previous.get('items', [])}.issubset({item['id'] for item in items}):
         raise ValueError('歷史紀錄在更新後遺漏，保留前次資料待重查')
     for item in items:
+        if name == 'stamps' and not item.get('recipient') and re.search(r'(?:郵局|集郵服務中心)\s*[（(]', item.get('address', '')):
+            raise ValueError('收件單位與括號地址未拆分，保留前次資料待重查')
         if not item.get('title') or not item.get('official_url', '').startswith('https://'):
             raise ValueError('名稱或官方來源缺漏')
         if name == 'stamps' and re.fullmatch(r'post-\d+', item['id']) and official_id(item) not in (None, item['id']):

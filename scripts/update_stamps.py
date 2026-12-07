@@ -91,6 +91,11 @@ def recipient_from_notes(notes):
     suffix=re.split(r'(?:\)\s*\(|\b主辦局\s*:|\b局贈封\s*:|\)\s*主辦局)',suffix,maxsplit=1)[0]
     suffix=suffix.strip(' ,.，。；;()')
     if not suffix:return '', '', '待確認'
+    # Announcements also put the address AFTER the recipient in parentheses.
+    # The field boundary above can remove the final closing parenthesis.
+    nested = re.fullmatch(r'(?P<recipient>[^()]+)\((?P<address>[^()]*\d+號[^()]*)\)?', suffix)
+    if nested:
+        return nested['recipient'].strip(), nested['address'].strip(), '官網明列'
     # Some descriptions provide a separate postal address.
     address=''
     match=re.search(r'(?:地址|郵寄地址)\s*:\s*(.{5,100})',suffix)

@@ -7,6 +7,14 @@ from scripts import update_stamps as stamps
 
 
 class PostalParserTest(unittest.TestCase):
+    def test_recipient_followed_by_parenthesized_address(self):
+        for opening, closing, colon in [('（', '）', '：'), ('(', ')', ':')]:
+            note = f'公園{opening}郵件請寄{colon}花蓮國安郵局集郵服務中心(花蓮市中山路408號){closing}(主辦局:花蓮郵局)(15時至17時)'
+            recipient, address, status = stamps.recipient_from_notes(note)
+            self.assertEqual(recipient, '花蓮國安郵局集郵服務中心')
+            self.assertEqual(address, '花蓮市中山路408號')
+            self.assertEqual(status, '官網明列')
+
     def test_roc_date(self):
         self.assertEqual(stamps.roc_date('115/11/20至115/11/20'), date(2026, 11, 20))
 

@@ -26,6 +26,11 @@ def lookup(item, saved):
 
 
 class EventIdentityTest(unittest.TestCase):
+    def test_mixed_recipient_and_address_cannot_publish(self):
+        item = dict(event('post-13368', '花蓮'), address='花蓮國安郵局集郵服務中心(花蓮市中山路408號')
+        with self.assertRaisesRegex(ValueError, '未拆分'):
+            update_site.validate('stamps', dict(items=[item]))
+
     def test_source_coverage_checks_identity_not_only_count(self):
         first = event('post-13357', '桃園')
         unrelated = event('post-13360', '臺北')
