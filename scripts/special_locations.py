@@ -1,11 +1,13 @@
 """Resolve agencies and non-branch counters from additional official sources."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from io import BytesIO
 import json
 import math
 import re
 from zoneinfo import ZoneInfo
-from update_stamps import get, BeautifulSoup, ROOT
+from pypdf import PdfReader
+from update_stamps import get, BeautifulSoup, ROOT, SESSION
 
 AGENCY_URL = 'https://www.post.gov.tw/post/internet/I_location/index.jsp'
 AGENCIES = {
@@ -46,6 +48,32 @@ def parse_agencies(html, source_url):
             records[normalize(alias)] = dict(record)
     return records
 
+def verify_special_source(saved):
+    sources = [dict(url=saved['source_url'], terms=saved['verification_terms']),
+               *saved.get('verification_sources', [])]
+    for source in sources:
+        try:
+            if source.get('format') == 'pdf':
+                response = SESSION.get(source['url'], timeout=15)
+                response.raise_for_status()
+                if len(response.content) > 10_000_000:
+                    raise ValueError('官方名錄過大')
+                text = normalize('\n'.join(page.extract_text() or ''
+                    for page in PdfReader(BytesIO(response.content)).pages))
+            else:
+                text = normalize(BeautifulSoup(get(source['url'], timeout=15), 'html.parser').get_text(' ', strip=True))
+            terms = [normalize(term) for term in source['terms']]
+            if not terms or not all(term and term in text for term in terms):
+                continue
+            if source.get('window') and not any(all(term in text[pos:pos+source['window']] for term in terms)
+                    for pos in (m.start() for m in re.finditer(re.escape(terms[0]), text))):
+                continue
+            return source['url']
+        except Exception:
+            continue
+    raise ValueError('特殊設置地址的官方來源均未通過核對')
+
+
 def refresh_special_offices(previous):
     result = {}
     checked = datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
@@ -74,11 +102,9 @@ def refresh_special_offices(previous):
             if old:
                 result[name] = {**old, 'refresh_failed': True}
     for name, saved in config.items():
-        record = {key: value for key, value in saved.items() if key != 'verification_terms'}
+        record = {key: value for key, value in saved.items() if key not in ('verification_terms','verification_sources')}
         try:
-            text = normalize(BeautifulSoup(get(saved['source_url'], timeout=15), 'html.parser').get_text(' ', strip=True))
-            if not all(normalize(term) in text for term in saved['verification_terms']):
-                raise ValueError('特殊設置地址來源變更')
+            record['source_url'] = verify_special_source(saved)
             record['checked_at'] = checked
         except Exception:
             record = {**previous.get(normalize(name), record), 'refresh_failed': True}

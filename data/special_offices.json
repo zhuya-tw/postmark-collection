@@ -28,15 +28,27 @@
   "故宮南部院區郵務櫃檯": {
     "name": "故宮南部院區郵務櫃檯",
     "address": "612008 嘉義縣太保市故宮大道888號（博物館1樓郵局）",
-    "phone": "",
+    "phone": "05-362-0555",
     "source_url": "https://south.npm.gov.tw/Visit/ParkIntroduction/Gifts.htm",
     "verification_terms": [
       "郵局",
       "故宮大道888號"
     ],
     "placement_source_url": "https://www.post.gov.tw/post/FileCenter/post_ww2/stampmark/picture/place0911.pdf",
-    "checked_at": "2026-11-16",
-    "service_note": "嘉義文化路郵局故宮南院延伸櫃臺。郵寄索戳請先向郵局確認收件方式。"
+    "checked_at": "2026-12-10",
+    "service_note": "嘉義文化路郵局故宮南院延伸櫃臺。郵寄索戳請先向郵局確認收件方式。",
+    "phone_extension": "5626",
+    "verification_sources": [
+      {
+        "url": "https://www.post.gov.tw/post/FileCenter/post_ww2/stampmark/picture/place0911.pdf",
+        "format": "pdf",
+        "terms": [
+          "嘉義文化路郵局故宮南院延伸櫃臺",
+          "612008嘉義縣太保市故宮大道888號"
+        ],
+        "window": 180
+      }
+    ]
   },
   "新興郵局集郵服務中心": {
     "name": "新興郵局集郵服務中心",
@@ -90,3 +102,4 @@
     "mailing_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。"
   }
 }
+
