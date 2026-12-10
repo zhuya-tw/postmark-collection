@@ -236,9 +236,11 @@ export default {
         const stream = 'test/'+value.id;
         await updateAlertState(env, stream, 1, [{key:'test',text:'模擬收件資料異常'}], PUBLIC_SITE, true);
         const first = await deliverNotifications(env, stream);
-        await updateAlertState(env, stream, 2, [], PUBLIC_SITE, true);
+        await updateAlertState(env, stream, 2, [{key:'test',text:'模擬收件資料異常'}], PUBLIC_SITE, true);
+        const duplicate = await deliverNotifications(env, stream);
+        await updateAlertState(env, stream, 3, [], PUBLIC_SITE, true);
         const second = await deliverNotifications(env, stream);
-        return json({tested:true,sent:first+second});
+        return json({tested:true,sent:first+duplicate+second,alert_sent:first,duplicate_sent:duplicate,recovery_sent:second});
       }
       if (path === '/' || path === '/admin' || path === '/api/dashboard' || path === '/auth/logout') {
         await requireOwner(request, env);
