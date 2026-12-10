@@ -145,6 +145,8 @@ def audit():
         issues.append(dict(source=source, id=item['id'], title=item['title'], kind=kind))
     office_data = read('offices')
     location_file = DATA / 'activity_locations.json'
+    if office_data.get('mailing_discovery', {}).get('failed_sources'):
+        add('offices', dict(id='mailing-discovery', title='官方收件地址自動查找來源'), 'office-source-recheck')
     locations = json.loads(location_file.read_text(encoding='utf8')).get('locations', {}) if location_file.exists() else {}
     for source in ('stamps', 'commemorative', 'scenic'):
         for item in read(source)['items']:
@@ -174,7 +176,7 @@ def audit():
                     add(source, item, 'missing-activity-location')
                 if not item.get('recipient') or not item.get('address'):
                     add(source, item, 'missing-mailing-information')
-                if item.get('recipient') and not item.get('address'):
+                if bool(item.get('recipient')) != bool(item.get('address')):
                     add(source, item, 'unresolved-mailing-recipient')
                 if re.search(r'\d+號', item.get('recipient', '')):
                     add(source, item, 'recipient-contains-address')

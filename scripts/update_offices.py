@@ -12,6 +12,8 @@ from pypdf import PdfReader
 from special_locations import refresh_special_offices
 from activity_locations import write_activity_locations
 from mailing import postal_parts
+from discover_mailing import discover
+from update_stamps import get
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://www.post.gov.tw/post/internet/Templates/getOpenDataFile.jsp?vkey=B484EB27-B3F0-4D02-8F62-047D20C64078'
@@ -70,16 +72,23 @@ def matched_mailing_address(offices, announced):
     if not street or not re.search(r'[縣市區鄉鎮]', street):
         return None
     matches = {}
+    matched_recipients = set()
     for entry in offices.values():
         aliases = {postal_parts(value)[1] for value in entry.get('mailing_address_aliases', [])}
         if street in aliases:
             record = dict(entry, mailing_recipient=entry['name'])
+            matched_recipients.add(entry['name'])
         elif postal_parts(entry['address'])[1].endswith(street):
             record = entry
         else:
             continue
         matches.setdefault(record['address'], record)
-    return next(iter(matches.values())) if len(matches) == 1 else None
+    if len(matches) != 1:
+        return None
+    result = dict(next(iter(matches.values())))
+    if len(matched_recipients) > 1:
+        result.pop('mailing_recipient', None)
+    return result
 
 
 def update():
@@ -134,6 +143,9 @@ def update():
         placements_by_id = dict(pool.map(placements, items))
     scenic = json.loads((ROOT / 'data' / 'scenic.json').read_text(encoding='utf-8'))['items']
     stamps = json.loads((ROOT / 'data' / 'stamps.json').read_text(encoding='utf-8'))['items']
+    discovered, discovery = discover(offices, stamps, previous.get('offices', {}), get)
+    for name, entry in discovered.items():
+        offices.setdefault(name, entry)
     add_mailing_counter_aliases(offices, stamps)
     # Address-only announcements can still receive a verified postal code.
     # Keep exact street matches before the office inventory is filtered.
@@ -153,7 +165,7 @@ def update():
     write_activity_locations(offices)
     offices = {name: value for name, value in offices.items() if name in needed}
     data = dict(source_url=SOURCE, offices=offices, commemorative=placements_by_id,
-                mailing_addresses=mailing_addresses)
+                mailing_addresses=mailing_addresses, mailing_discovery=discovery)
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     temp.replace(path)
