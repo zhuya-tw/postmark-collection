@@ -1,3 +1,4 @@
+import {notificationReport, notificationReady, updateAlertState, deliverNotifications, notificationStatus} from './notifications.mjs';
 const PUBLIC_SITE = 'https://zhuya-tw.github.io/postmark-collection/';
 const PUBLIC_ORIGIN = new URL(PUBLIC_SITE).origin;
 const OWNER_ID = 353211348;
@@ -173,18 +174,20 @@ async function dashboardData(env) {
     env.DB.prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS visitors FROM pageviews WHERE day >= ? GROUP BY day ORDER BY day DESC').bind(firstDay),
     env.DB.prepare('SELECT payload FROM reports WHERE id=1')
   ]);
-  return {days: results[0].results, report: results[1].results[0] ? JSON.parse(results[1].results[0].payload) : null};
+  return {days: results[0].results, report: results[1].results[0] ? JSON.parse(results[1].results[0].payload) : null,
+    notifications:await notificationStatus(env)};
 }
 
 function adminPage() {
   const nonce = randomHex(16);
   const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>郵戳慢慢集｜管理</title>
 <style>body{margin:0;background:#f9f6ef;color:#233c4d;font:16px/1.7 "Microsoft JhengHei",sans-serif}header{background:#233c4d;color:white;padding:24px}main{max-width:1000px;margin:auto;padding:24px}a{color:#277086}button{font:inherit;padding:8px 16px;cursor:pointer}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile,section{padding:20px;border:1px solid #e6dfd1;background:white;border-radius:12px;margin-bottom:20px}.tile strong{display:block;font-size:28px}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #ddd}.scroll{overflow-x:auto}#issues p{margin:8px 0}nav{display:flex;justify-content:space-between;gap:12px}@media(max-width:600px){main{padding:16px}.tiles{grid-template-columns:1fr}.tile{margin:0}table{font-size:14px}}</style>
-<header><h1>郵戳慢慢集｜管理</h1></header><main><nav><a href="${PUBLIC_SITE}">返回郵戳網站</a><button id="logout">登出</button></nav><p id="status" role="status">正在讀取管理資訊…</p><div class="tiles" id="tiles"></div><section><h2>最近 7 天流量</h2><p>匿名訪客依瀏覽器識別計算，同一人在不同裝置會分開計數。數字從本功能啟用後累計。</p><div class="scroll"><table><thead><tr><th>日期（台灣）</th><th>瀏覽次數</th><th>匿名訪客</th></tr></thead><tbody id="traffic"></tbody></table></div></section><section><h2>資料檢查</h2><p id="checked"></p><div id="counts"></div><div id="sources"></div><div id="issues"></div></section><section><h2>網站維護說明</h2><p>自動更新只在網站託管平台的排程成功執行時生效。未取得確認的郵寄地址不會自行推測為「901 支局」。</p></section><section><h2>索戳指南參考資料</h2><p>本指南為操作整理，實際辦理依中華郵政與各承辦局公告。</p><ul><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=16020601&defaultAllOpen=1&sn=0ECA278C-7350-4CA8-BFE2-5EEC6838631F" target="_blank" rel="noopener noreferrer">官方索戳流程說明 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=160202&amp;control_type=result&amp;question_sn=A96014A7-5A4D-455F-8E07-C1A5BA130F30" target="_blank" rel="noopener noreferrer">官方補蓋期限問答 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=16020601&amp;defaultAllOpen=1&amp;sn=53A348BB-C2E2-4503-9B20-29EC03AB595B" target="_blank" rel="noopener noreferrer">官方甲戳／癸戳與回郵說明 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Message/index.jsp?ID=150105&amp;control_type=page&amp;news_cat=6&amp;news_no=74964&amp;news_type=latest_news" target="_blank" rel="noopener noreferrer">官方臨局實寄戳與癸字戳介紹 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Law/index.jsp?ID=170302&amp;ch_class_id=782" target="_blank" rel="noopener noreferrer">集郵業務營業規章 ↗</a></li><li><a href="https://www.post.gov.tw/post/download/郵件資費小冊_11503版.pdf" target="_blank" rel="noopener noreferrer">中華郵政郵件資費小冊 ↗</a></li></ul></section></main>
+<header><h1>郵戳慢慢集｜管理</h1></header><main><nav><a href="${PUBLIC_SITE}">返回郵戳網站</a><button id="logout">登出</button></nav><p id="status" role="status">正在讀取管理資訊…</p><div class="tiles" id="tiles"></div><section><h2>最近 7 天流量</h2><p>匿名訪客依瀏覽器識別計算，同一人在不同裝置會分開計數。數字從本功能啟用後累計。</p><div class="scroll"><table><thead><tr><th>日期（台灣）</th><th>瀏覽次數</th><th>匿名訪客</th></tr></thead><tbody id="traffic"></tbody></table></div></section><section><h2>Email 通知</h2><p id="email-state">正在讀取通知狀態…</p><button id="email-test" disabled>測試異常與恢復通知</button></section><section><h2>資料檢查</h2><p id="checked"></p><div id="counts"></div><div id="sources"></div><div id="issues"></div></section><section><h2>網站維護說明</h2><p>自動更新只在網站託管平台的排程成功執行時生效。未取得確認的郵寄地址不會自行推測為「901 支局」。</p></section><section><h2>索戳指南參考資料</h2><p>本指南為操作整理，實際辦理依中華郵政與各承辦局公告。</p><ul><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=16020601&defaultAllOpen=1&sn=0ECA278C-7350-4CA8-BFE2-5EEC6838631F" target="_blank" rel="noopener noreferrer">官方索戳流程說明 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=160202&amp;control_type=result&amp;question_sn=A96014A7-5A4D-455F-8E07-C1A5BA130F30" target="_blank" rel="noopener noreferrer">官方補蓋期限問答 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=16020601&amp;defaultAllOpen=1&amp;sn=53A348BB-C2E2-4503-9B20-29EC03AB595B" target="_blank" rel="noopener noreferrer">官方甲戳／癸戳與回郵說明 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Message/index.jsp?ID=150105&amp;control_type=page&amp;news_cat=6&amp;news_no=74964&amp;news_type=latest_news" target="_blank" rel="noopener noreferrer">官方臨局實寄戳與癸字戳介紹 ↗</a></li><li><a href="https://www.post.gov.tw/post/internet/Law/index.jsp?ID=170302&amp;ch_class_id=782" target="_blank" rel="noopener noreferrer">集郵業務營業規章 ↗</a></li><li><a href="https://www.post.gov.tw/post/download/郵件資費小冊_11503版.pdf" target="_blank" rel="noopener noreferrer">中華郵政郵件資費小冊 ↗</a></li></ul></section></main>
 <script nonce="${nonce}">
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+function setupEmail(n){const state=document.getElementById('email-state'),button=document.getElementById('email-test');state.textContent=n?.configured?'已啟用異常去重與恢復通知。待寄 '+n.pending+' 封。':'獨立 email 通知尚未啟用。';button.disabled=!n?.configured;button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/notification-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:crypto.randomUUID().replaceAll('-','')})});if(!r.ok)throw Error();state.textContent='異常與恢復測試信已交由寄信服務處理，請確認收件匣。'}catch{state.textContent='測試信尚未寄送成功，請檢查寄信設定。'}finally{button.disabled=false}}}
 document.getElementById('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'});location.href='${PUBLIC_SITE}'};
-(async()=>{try{const r=await fetch('/api/dashboard',{cache:'no-store'});if(r.status===401){location.href='/auth/login';return}if(!r.ok)throw Error();const d=await r.json();document.getElementById('status').textContent='已以 zhuya-tw 登入';
+(async()=>{try{const r=await fetch('/api/dashboard',{cache:'no-store'});if(r.status===401){location.href='/auth/login';return}if(!r.ok)throw Error();const d=await r.json();setupEmail(d.notifications);document.getElementById('status').textContent='已以 zhuya-tw 登入';
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const current=d.days.find(x=>x.day===today)||{views:0,visitors:0};
 for(const [title,value] of [['今日瀏覽次數',current.views],['今日匿名訪客',current.visitors],['近 7 天瀏覽次數',d.days.reduce((a,x)=>a+x.views,0)]]){const tile=node('div',title);tile.className='tile';tile.append(node('strong',String(value)));document.getElementById('tiles').append(tile)}
 for(const x of d.days){const row=node('tr','');row.append(node('td',x.day),node('td',x.views),node('td',x.visitors));document.getElementById('traffic').append(row)}
@@ -220,6 +223,23 @@ export default {
         return await recordView(request, env);
       }
       if (path === '/api/report' && request.method === 'POST') return await saveReport(request, env);
+      if (path === '/api/notification-report' && request.method === 'POST') {
+        if (!await validReportToken(request, env)) throw new HttpError(401, '未授權');
+        return json(await notificationReport(await readJson(request, 2048), env));
+      }
+      if (path === '/api/notification-test' && request.method === 'POST') {
+        await requireOwner(request, env);
+        if (request.headers.get('Origin') !== url.origin) throw new HttpError(403, '不允許的來源');
+        if (!notificationReady(env)) throw new HttpError(503, '獨立 email 通知設定尚未完成');
+        const value = await readJson(request, 128);
+        if (!/^[a-f0-9]{32}$/.test(value.id || '')) throw new HttpError(400, '測試編號格式錯誤');
+        const stream = 'test/'+value.id;
+        await updateAlertState(env, stream, 1, [{key:'test',text:'模擬收件資料異常'}], PUBLIC_SITE, true);
+        const first = await deliverNotifications(env, stream);
+        await updateAlertState(env, stream, 2, [], PUBLIC_SITE, true);
+        const second = await deliverNotifications(env, stream);
+        return json({tested:true,sent:first+second});
+      }
       if (path === '/' || path === '/admin' || path === '/api/dashboard' || path === '/auth/logout') {
         await requireOwner(request, env);
         if (path === '/auth/logout' && request.method === 'POST') {
@@ -238,6 +258,7 @@ export default {
     }
   },
   async scheduled(event, env) {
+    if (notificationReady(env)) await deliverNotifications(env);
     await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(Date.now()),
       env.DB.prepare('DELETE FROM login_flows WHERE expires < ?').bind(Date.now()),

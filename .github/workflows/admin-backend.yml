@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test admin-backend/worker.test.mjs
+      - run: node --test admin-backend/*.test.mjs
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_POSTMARK_DEPLOY_TOKEN }}

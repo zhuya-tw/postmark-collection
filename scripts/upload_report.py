@@ -21,7 +21,9 @@ def main():
         counts[name] = len(payload['items'])
     for attempt in range(2):
         try:
-            response = requests.post(URL, json={'health': health, 'counts': counts},
+            response = requests.post(URL, json={'health': health, 'counts': counts, 'run_id': os.environ.get('GITHUB_RUN_ID'),
+                                     'run_number': int(os.environ.get('GITHUB_RUN_NUMBER', '0')),
+                                     'run_attempt': int(os.environ.get('GITHUB_RUN_ATTEMPT', '1'))},
                                      headers={'Authorization': 'Bearer ' + token},
                                      timeout=20, allow_redirects=False)
             if response.status_code == 200 and response.json().get('saved') is True:

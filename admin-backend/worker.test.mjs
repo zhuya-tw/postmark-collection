@@ -43,6 +43,28 @@ test('private APIs deny anonymous, report-only, and non-owner sessions', async (
   env.sqlite.close();
 });
 
+test('notification endpoints keep report credentials separate from owner-only mail tests', async () => {
+  const env=environment();
+  const report=()=>request('/api/notification-report',{method:'POST',body:JSON.stringify({run:{}})});
+  assert.equal((await worker.fetch(report(),env)).status,401);
+  assert.equal((await worker.fetch(request('/api/notification-test',{method:'POST',headers:{Authorization:'Bearer '+env.REPORT_TOKEN}}),env)).status,401);
+  await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await sha(hex('e')),ownerId,Date.now()+60000).run();
+  assert.equal((await worker.fetch(request('/api/notification-test',{method:'POST',headers:{Cookie:'__Host-pm_session='+hex('e')}}),env)).status,403);
+  assert.equal((await worker.fetch(request('/api/notification-test',{method:'POST',headers:{Cookie:'__Host-pm_session='+hex('e'),Origin:origin}}),env)).status,503);
+  env.sqlite.close();
+});
+
+test('owner notification controls render with valid JavaScript', async () => {
+  const env=environment();
+  await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await sha(hex('f')),ownerId,Date.now()+60000).run();
+  const page=await worker.fetch(request('/admin',{headers:{Cookie:'__Host-pm_session='+hex('f')}}),env);
+  assert.equal(page.status,200);
+  const html=await page.text();assert.match(html,/id="email-test"/);
+  const script=html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script));
+  env.sqlite.close();
+});
+
 test('login uses one-time state and PKCE; only configured owner gets session', async () => {
   const env = environment();
   const response = await worker.fetch(request('/auth/login'), env);

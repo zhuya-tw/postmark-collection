@@ -1,0 +1,24 @@
+name: 郵戳異常與恢復通知
+on:
+  workflow_run:
+    workflows: ['定期同步郵戳並檢查資料']
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: postmark-health-notifications
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 記錄異常、去重並寄送恢復通知
+        env:
+          POSTMARK_REPORT_TOKEN: ${{ secrets.POSTMARK_REPORT_TOKEN }}
+        run: python scripts/notify_workflow.py
