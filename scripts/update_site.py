@@ -10,6 +10,11 @@ from zoneinfo import ZoneInfo
 from activity_locations import is_current_location
 from update_map import validate as validate_map
 from update_stamps import official_id
+from mailing import postal_parts, mailing_issues
+
+CRITICAL_MAILING_ISSUES = {'mailing-format-unrecognized', 'mailing-field-contamination',
+                          'recipient-contains-address', 'postcode-conflict', 'ambiguous-postcode',
+                          'unresolved-mailing-recipient'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -54,6 +59,8 @@ def validate(name, value, previous=None):
     if previous and not {item['id'] for item in previous.get('items', [])}.issubset({item['id'] for item in items}):
         raise ValueError('歷史紀錄在更新後遺漏，保留前次資料待重查')
     for item in items:
+        if name == 'stamps' and set(mailing_issues(item)) & {'mailing-field-contamination', 'recipient-contains-address'}:
+            raise ValueError('收件資料未拆分或欄位混用，停止發布並保留前次資料')
         if name == 'stamps' and not item.get('recipient') and re.search(r'(?:郵局|集郵服務中心)\s*[（(]', item.get('address', '')):
             raise ValueError('收件單位與括號地址未拆分，保留前次資料待重查')
         if not item.get('title') or not item.get('official_url', '').startswith('https://'):
@@ -83,18 +90,29 @@ def reconcile_addresses():
         recipient = item.get('recipient', '').strip()
         office = offices.get(normalize(recipient)) if recipient else None
         announced_address = item.get('address', '').strip()
-        if recipient and announced_address and not re.match(r'^\d{3,6}\s', announced_address):
-            # Add postal information only when BOTH the named unit and the
-            # complete announced street address match an official office.
-            candidates = [entry for key, entry in offices.items()
-                if normalize(recipient).startswith(normalize(entry.get('name') or key))
-                and normalize(entry['address']).endswith(normalize(announced_address))]
-            addresses = {entry['address'] for entry in candidates}
-            if len(addresses) == 1:
-                item['announced_address'] = announced_address
-                item['address'] = candidates[0]['address']
-                item['address_source_url'] = candidates[0].get('source_url') or office_data['source_url']
-                item['address_status'] = '公告地址已核對官方郵遞區號'
+        item.pop('mailing_check', None)
+        code, street = postal_parts(announced_address)
+        if street and re.search(r'[縣市區鄉鎮]', street):
+            candidates = list(offices.values())
+            matched_address = office_data.get('mailing_addresses', {}).get(item.get('id'))
+            if matched_address:
+                candidates.append(matched_address)
+            matches = {entry['address']: entry for entry in candidates
+                       if postal_parts(entry['address'])[1].endswith(street)}
+            if len(matches) == 1:
+                entry = next(iter(matches.values()))
+                official_code, _ = postal_parts(entry['address'])
+                if code and code != official_code and not (len(code) == 3 and official_code.startswith(code)):
+                    item['mailing_check'] = 'postcode-conflict'
+                    item['address_status'] = '公告郵遞區號與官方資料不一致，待核對'
+                elif len(code) != 6:
+                    item['announced_address'] = item.get('announced_address') or announced_address
+                    item['address'] = entry['address']
+                    item['address_source_url'] = entry.get('source_url') or office_data['source_url']
+                    item['address_checked_at'] = datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
+                    item['address_status'] = '公告地址已核對官方郵遞區號'
+            elif len(matches) > 1:
+                item['mailing_check'] = 'ambiguous-postcode'
         if office and not item.get('address'):
             item['address'] = office['address']
             item['address_status'] = '已核對官方收件單位及地址'
@@ -138,6 +156,8 @@ def audit():
                 if placement.get('status') != 'verified' or placement.get('refresh_failed'):
                     add(source, item, 'unverified-placement-list')
             if source == 'stamps':
+                for issue in mailing_issues(item):
+                    add(source, item, issue)
                 recipient_office = office_data['offices'].get(normalize(item.get('recipient', '')), {})
                 if recipient_office.get('refresh_failed'):
                     add(source, item, 'office-source-recheck')
@@ -145,6 +165,8 @@ def audit():
                     add(source, item, 'missing-activity-location')
                 if not item.get('recipient') or not item.get('address'):
                     add(source, item, 'missing-mailing-information')
+                if item.get('recipient') and not item.get('address'):
+                    add(source, item, 'unresolved-mailing-recipient')
                 if re.search(r'\d+號', item.get('recipient', '')):
                     add(source, item, 'recipient-contains-address')
     return issues
@@ -180,10 +202,12 @@ def main():
     for name, command in SOURCES:
         results[name] = run_source(name, command)
     reconcile_addresses()
+    validate('stamps', read('stamps'))
     issues = audit()
     checked_at = datetime.now(ZoneInfo('Asia/Taipei')).isoformat(timespec='seconds')
     retained = [name for name, result in results.items() if result['status'] == 'retained']
     health = dict(checked_at=checked_at, sources=results, issues=issues,
+                  requires_attention=any(issue['kind'] in CRITICAL_MAILING_ISSUES for issue in issues),
                   status='retained' if retained else 'attention' if issues else 'ok')
     target = ROOT / '.private' / 'health.json'
     target.parent.mkdir(parents=True, exist_ok=True)

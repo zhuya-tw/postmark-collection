@@ -30,7 +30,7 @@ class MailingRecipientTest(unittest.TestCase):
             self.assertFalse(items[1]['address'])
             self.assertFalse(items[2]['address'])
 
-    def test_postcode_requires_recipient_and_exact_announced_address(self):
+    def test_postcode_requires_exact_announced_address_without_inventing_recipient(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
             update_site.atomic_write('stamps', dict(items=[
                 dict(recipient='花蓮國安郵局集郵服務中心', address='花蓮市中山路408號'),
@@ -43,7 +43,32 @@ class MailingRecipientTest(unittest.TestCase):
             self.assertEqual(items[0]['address'], '970013 花蓮縣花蓮市中山路408號')
             self.assertEqual(items[0]['recipient'], '花蓮國安郵局集郵服務中心')
             self.assertEqual(items[1]['address'], '花蓮市中山路999號')
-            self.assertEqual(items[2]['address'], '花蓮市中山路408號')
+            self.assertEqual(items[2]['address'], '970013 花蓮縣花蓮市中山路408號')
+            self.assertEqual(items[2]['recipient'], '')
+
+    def test_wrong_postcode_and_ambiguous_address_stay_unmodified(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
+            update_site.atomic_write('stamps', dict(items=[
+                dict(id='wrong', recipient='甲郵局', address='999999花蓮市中山路408號'),
+                dict(id='ambiguous', recipient='', address='甲市中山路1號'),
+                dict(id='floor', recipient='甲郵局', address='花蓮市中山路408號6樓')]))
+            update_site.atomic_write('offices', dict(source_url='https://www.post.gov.tw/official.csv', offices={
+                '甲郵局': dict(address='970013 花蓮縣花蓮市中山路408號'),
+                '乙郵局': dict(address='100001 甲市中山路1號'),
+                '丙郵局': dict(address='100002 甲市中山路1號')}))
+            update_site.reconcile_addresses()
+            items = update_site.read('stamps')['items']
+            self.assertEqual(items[0]['address'], '999999花蓮市中山路408號')
+            self.assertEqual(items[0]['mailing_check'], 'postcode-conflict')
+            self.assertEqual(items[1]['mailing_check'], 'ambiguous-postcode')
+            self.assertEqual(items[2]['address'], '花蓮市中山路408號6樓')
+
+    def test_counter_variant_and_existing_special_unit(self):
+        offices = {'甲郵局': dict(address='100001 甲市中山路1號'),
+                   '甲郵局集郵檯': dict(address='100002 甲市中山路2號5樓')}
+        add_mailing_counter_aliases(offices, [dict(recipient='甲郵局 集郵台'), dict(recipient='甲郵局 集郵檯')])
+        self.assertEqual(offices['甲郵局集郵臺']['address'], '100001 甲市中山路1號')
+        self.assertEqual(offices['甲郵局集郵檯']['address'], '100002 甲市中山路2號5樓')
 
     def test_keep_mailing_units_without_using_venue_or_organizer(self):
         stamps = [

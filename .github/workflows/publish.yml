@@ -95,4 +95,4 @@ jobs:
         run: python scripts/upload_report.py
       - name: 回報無法恢復的來源錯誤
         run: |
-          python -c "import json,sys; h=json.load(open('.private/health.json')); sys.exit(1 if h['status']=='retained' else 0)"
+          python -c "import json,sys; h=json.load(open('.private/health.json')); sys.exit(1 if h['status']=='retained' or h.get('requires_attention') else 0)"

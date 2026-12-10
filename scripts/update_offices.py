@@ -11,6 +11,7 @@ import requests
 from pypdf import PdfReader
 from special_locations import refresh_special_offices
 from activity_locations import write_activity_locations
+from mailing import postal_parts
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://www.post.gov.tw/post/internet/Templates/getOpenDataFile.jsp?vkey=B484EB27-B3F0-4D02-8F62-047D20C64078'
@@ -59,7 +60,7 @@ def add_mailing_counter_aliases(offices, stamps):
     """
     for item in stamps:
         recipient = normalize(item.get('recipient', ''))
-        match = re.fullmatch(r'(.+郵局)集郵[檯台]', recipient)
+        match = re.fullmatch(r'(.+郵局)集郵[檯臺]', recipient)
         if recipient not in offices and match and match[1] in offices:
             offices[recipient] = dict(offices[match[1]], mailing_counter_alias=True)
 
@@ -117,12 +118,25 @@ def update():
     scenic = json.loads((ROOT / 'data' / 'scenic.json').read_text(encoding='utf-8'))['items']
     stamps = json.loads((ROOT / 'data' / 'stamps.json').read_text(encoding='utf-8'))['items']
     add_mailing_counter_aliases(offices, stamps)
+    # Address-only announcements can still receive a verified postal code.
+    # Keep exact street matches before the office inventory is filtered.
+    mailing_addresses = {}
+    for item in stamps:
+        _, street = postal_parts(item.get('address', ''))
+        if not street or not re.search(r'[縣市區鄉鎮]', street):
+            continue
+        matches = {entry['address']: entry for entry in offices.values()
+                   if postal_parts(entry['address'])[1].endswith(street)}
+        if len(matches) == 1:
+            entry = next(iter(matches.values()))
+            mailing_addresses[item['id']] = dict(entry, source_url=SOURCE)
     needed = required_office_names(scenic, placements_by_id.values(), stamps)
     for placement in placements_by_id.values():
         placement['office_names'] = [office['name'] for office in placement.pop('offices')]
     write_activity_locations(offices)
     offices = {name: value for name, value in offices.items() if name in needed}
-    data = dict(source_url=SOURCE, offices=offices, commemorative=placements_by_id)
+    data = dict(source_url=SOURCE, offices=offices, commemorative=placements_by_id,
+                mailing_addresses=mailing_addresses)
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     temp.replace(path)

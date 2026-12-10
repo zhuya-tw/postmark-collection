@@ -81,37 +81,10 @@ def picture_from_html(html,base_url):
     return urljoin(base_url,m.group(1)) if m else ''
 
 
-def recipient_from_notes(notes):
-    # Only extract explicitly announced recipients. The event venue / organizer is NOT a mailing recipient.
-    normalized=notes.replace('（','(').replace('）',')').replace('：',':')
-    m=re.search(r'(?:代辦實寄郵件請寄|郵件請寄)\s*:?\s*',normalized)
-    if not m:return '', '', '待確認'
-    suffix=normalized[m.end():]
-    # Stop before the next event field, keeping short nested parentheses when possible.
-    suffix=re.split(r'(?:\)\s*\(|\b主辦局\s*:|\b局贈封\s*:|\)\s*主辦局)',suffix,maxsplit=1)[0]
-    suffix=suffix.strip(' ,.，。；;()')
-    if not suffix:return '', '', '待確認'
-    # Announcements also put the address AFTER the recipient in parentheses.
-    # The field boundary above can remove the final closing parenthesis.
-    nested = re.fullmatch(r'(?P<recipient>[^()]+)\((?P<address>[^()]*\d+號[^()]*)\)?', suffix)
-    if nested:
-        return nested['recipient'].strip(), nested['address'].strip(), '官網明列'
-    # Some descriptions provide a separate postal address.
-    address=''
-    match=re.search(r'(?:地址|郵寄地址)\s*:\s*(.{5,100})',suffix)
-    if match:
-        address=match.group(1).strip(' ,.，。；;()')
-        suffix=suffix[:match.start()].strip(' ,.，。；;()')
-    if re.search(r'\d+號',suffix) and not address:
-        combined = re.fullmatch(
-            r'(?P<address>.+?\d+(?:之\d+)?號(?:\s*\d+(?:之\d+)?樓)?)\s*'
-            r'(?P<recipient>[^\d\s].*(?:郵局|中心|科|課|檯|處))',
-            suffix)
-        if combined:
-            return combined['recipient'], combined['address'], '官網明列'
-        address=suffix
-        return '',address,'僅列收件地址，局名待確認'
-    return suffix,address,'官網明列' if address else '僅列收件單位，地址待確認'
+try:
+    from .mailing import recipient_from_notes, mailing_segment, postal_parts
+except ImportError:
+    from mailing import recipient_from_notes, mailing_segment, postal_parts
 
 
 def parse_rows(html, start, end):
@@ -221,10 +194,15 @@ def previous_record(item, by_id, by_key):
 
 def merge_record(item, previous, verified):
     item = item.copy()
+    directive, parse_issue = mailing_segment(item.get('venue_note', ''))
+    if '無法解析' in item.get('address_status', '') or '多個收件指示' in item.get('address_status', ''):
+        parse_issue = item['address_status']
+    if parse_issue:
+        item['address_status'] = parse_issue
     if previous:
-        same_recipient = (not item.get('recipient') or
+        same_recipient = (not parse_issue and ((not item.get('recipient') and not directive) or
                           re.sub(r'\s+', '', item['recipient']).replace('台', '臺') ==
-                          re.sub(r'\s+', '', previous.get('recipient', '')).replace('台', '臺'))
+                          re.sub(r'\s+', '', previous.get('recipient', '')).replace('台', '臺')))
         if same_recipient:
             for field in ('recipient', 'address', 'address_status'):
                 if (not item.get(field)) or (field == 'address_status' and item[field] in
@@ -238,10 +216,16 @@ def merge_record(item, previous, verified):
         if previous['id'] != item['id']:
             item['id'] = previous['id']
     override = verified.get(item['id'])
-    if override:
+    if override and not parse_issue:
+        original_recipient = re.sub(r'\s+', '', item.get('recipient', '')).replace('台', '臺')
+        verified_recipient = re.sub(r'\s+', '', override.get('recipient', '')).replace('台', '臺')
+        recipient_matches = not original_recipient or original_recipient == verified_recipient or original_recipient == '集郵中心'
+        _, announced_street = postal_parts(item.get('address', ''))
+        _, verified_street = postal_parts(override.get('address', ''))
+        address_matches = not announced_street or verified_street.endswith(announced_street)
         for field in ('recipient', 'address', 'address_status', 'address_source_url',
                       'address_checked_at', 'address_note'):
-            if override.get(field):
+            if override.get(field) and recipient_matches and (field == 'recipient' or address_matches):
                 item[field] = override[field]
     return item
 
