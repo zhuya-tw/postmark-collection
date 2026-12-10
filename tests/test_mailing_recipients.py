@@ -7,11 +7,29 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from update_offices import normalize, required_office_names
+from update_offices import normalize, required_office_names, add_mailing_counter_aliases
 import update_site
 
 
 class MailingRecipientTest(unittest.TestCase):
+    def test_named_counter_resolves_branch_and_keeps_original_recipient(self):
+        stamps = [dict(recipient='屏東民生路郵局 集郵檯', address=''),
+                  dict(recipient='不存在郵局 集郵檯', address=''),
+                  dict(recipient='屏東民生路郵局 營業管理科', address='')]
+        offices = {'屏東民生路郵局': dict(name='屏東民生路郵局', address='900006 屏東縣屏東市民生路250號')}
+        add_mailing_counter_aliases(offices, stamps)
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
+            needed = required_office_names([], [], stamps)
+            update_site.atomic_write('offices', dict(source_url='https://www.post.gov.tw/official.csv',
+                offices={k: v for k, v in offices.items() if k in needed}))
+            update_site.atomic_write('stamps', dict(items=stamps))
+            update_site.reconcile_addresses()
+            items = update_site.read('stamps')['items']
+            self.assertEqual(items[0]['address'], '900006 屏東縣屏東市民生路250號')
+            self.assertEqual(items[0]['recipient'], '屏東民生路郵局 集郵檯')
+            self.assertFalse(items[1]['address'])
+            self.assertFalse(items[2]['address'])
+
     def test_postcode_requires_recipient_and_exact_announced_address(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
             update_site.atomic_write('stamps', dict(items=[

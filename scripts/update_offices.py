@@ -51,6 +51,19 @@ def required_office_names(scenic, placements, stamps):
     return needed
 
 
+def add_mailing_counter_aliases(offices, stamps):
+    """Resolve only explicitly named philately counters at an exact branch.
+
+    Special departments/centres remain separately verified; no fuzzy matching.
+    The original announced recipient stays on the event, including its counter.
+    """
+    for item in stamps:
+        recipient = normalize(item.get('recipient', ''))
+        match = re.fullmatch(r'(.+郵局)集郵[檯台]', recipient)
+        if recipient not in offices and match and match[1] in offices:
+            offices[recipient] = dict(offices[match[1]], mailing_counter_alias=True)
+
+
 def update():
     response = requests.get(SOURCE, timeout=20)
     response.raise_for_status()
@@ -103,6 +116,7 @@ def update():
         placements_by_id = dict(pool.map(placements, items))
     scenic = json.loads((ROOT / 'data' / 'scenic.json').read_text(encoding='utf-8'))['items']
     stamps = json.loads((ROOT / 'data' / 'stamps.json').read_text(encoding='utf-8'))['items']
+    add_mailing_counter_aliases(offices, stamps)
     needed = required_office_names(scenic, placements_by_id.values(), stamps)
     for placement in placements_by_id.values():
         placement['office_names'] = [office['name'] for office in placement.pop('offices')]
