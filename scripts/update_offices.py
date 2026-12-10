@@ -65,6 +65,23 @@ def add_mailing_counter_aliases(offices, stamps):
             offices[recipient] = dict(offices[match[1]], mailing_counter_alias=True)
 
 
+def matched_mailing_address(offices, announced):
+    _, street = postal_parts(announced)
+    if not street or not re.search(r'[縣市區鄉鎮]', street):
+        return None
+    matches = {}
+    for entry in offices.values():
+        aliases = {postal_parts(value)[1] for value in entry.get('mailing_address_aliases', [])}
+        if street in aliases:
+            record = dict(entry, mailing_recipient=entry['name'])
+        elif postal_parts(entry['address'])[1].endswith(street):
+            record = entry
+        else:
+            continue
+        matches.setdefault(record['address'], record)
+    return next(iter(matches.values())) if len(matches) == 1 else None
+
+
 def update():
     response = requests.get(SOURCE, timeout=20)
     response.raise_for_status()
@@ -125,12 +142,12 @@ def update():
         _, street = postal_parts(item.get('address', ''))
         if not street or not re.search(r'[縣市區鄉鎮]', street):
             continue
-        matches = {entry['address']: entry for entry in offices.values()
-                   if postal_parts(entry['address'])[1].endswith(street)}
-        if len(matches) == 1:
-            entry = next(iter(matches.values()))
-            mailing_addresses[item['id']] = dict(entry, source_url=SOURCE)
+        entry = matched_mailing_address(offices, item.get('address', ''))
+        if entry:
+            mailing_addresses[item['id']] = dict(entry, source_url=entry.get('source_url') or SOURCE)
     needed = required_office_names(scenic, placements_by_id.values(), stamps)
+    needed.update(normalize(entry['mailing_recipient']) for entry in mailing_addresses.values()
+                  if entry.get('mailing_recipient'))
     for placement in placements_by_id.values():
         placement['office_names'] = [office['name'] for office in placement.pop('offices')]
     write_activity_locations(offices)

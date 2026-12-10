@@ -72,5 +72,21 @@
     ],
     "checked_at": "2026-11-25",
     "phone": ""
+  },
+  "新竹郵局營業管理科": {
+    "name": "新竹郵局營業管理科",
+    "address": "300027 新竹市東區東門街51號6樓",
+    "phone": "03-5265904",
+    "source_url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73497&news_type=history_news",
+    "verification_terms": [
+      "300027新竹市東門街51號6樓",
+      "新竹郵局營業管理科"
+    ],
+    "checked_at": "2026-12-10",
+    "mailing_address_aliases": [
+      "新竹市東門街51號6樓",
+      "新竹市東區東門街51號6樓"
+    ],
+    "mailing_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。"
   }
 }

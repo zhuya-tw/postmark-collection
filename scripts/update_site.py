@@ -88,6 +88,14 @@ def reconcile_addresses():
     for item in stamps['items']:
         # Only fill an explicitly named recipient, never use the event venue.
         recipient = item.get('recipient', '').strip()
+        verified_address = office_data.get('mailing_addresses', {}).get(item.get('id'), {})
+        if not recipient and verified_address.get('mailing_recipient'):
+            _, current_street = postal_parts(item.get('address', ''))
+            aliases = {postal_parts(value)[1] for value in verified_address.get('mailing_address_aliases', [])}
+            if current_street in aliases:
+                recipient = item['recipient'] = verified_address['mailing_recipient']
+                item['recipient_source_url'] = verified_address['source_url']
+                item['address_note'] = verified_address.get('mailing_note', '')
         office = offices.get(normalize(recipient)) if recipient else None
         announced_address = item.get('address', '').strip()
         item.pop('mailing_check', None)
@@ -98,7 +106,8 @@ def reconcile_addresses():
             if matched_address:
                 candidates.append(matched_address)
             matches = {entry['address']: entry for entry in candidates
-                       if postal_parts(entry['address'])[1].endswith(street)}
+                       if postal_parts(entry['address'])[1].endswith(street)
+                       or street in {postal_parts(value)[1] for value in entry.get('mailing_address_aliases', [])}}
             if len(matches) == 1:
                 entry = next(iter(matches.values()))
                 official_code, _ = postal_parts(entry['address'])

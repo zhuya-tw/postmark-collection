@@ -7,11 +7,42 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from update_offices import normalize, required_office_names, add_mailing_counter_aliases
+from update_offices import normalize, required_office_names, add_mailing_counter_aliases, matched_mailing_address
 import update_site
 
 
 class MailingRecipientTest(unittest.TestCase):
+    def test_verified_hsinchu_mailing_address_fills_recipient_and_postcode(self):
+        config = json.loads((ROOT / 'data/special_offices.json').read_text(encoding='utf8'))
+        entry = config['新竹郵局營業管理科']
+        matched = matched_mailing_address({'新竹郵局營業管理科': entry}, '新竹市東門街51號6樓')
+        self.assertEqual(matched['mailing_recipient'], '新竹郵局營業管理科')
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
+            update_site.atomic_write('stamps', dict(items=[dict(id='new', recipient='', address='新竹市東門街51號6樓')]))
+            update_site.atomic_write('offices', dict(source_url='https://www.post.gov.tw/official.csv',
+                offices={}, mailing_addresses={'new': matched}))
+            update_site.reconcile_addresses()
+            item = update_site.read('stamps')['items'][0]
+            self.assertEqual(item['recipient'], '新竹郵局營業管理科')
+            self.assertEqual(item['address'], '300027 新竹市東區東門街51號6樓')
+            self.assertEqual(item['recipient_source_url'], entry['source_url'])
+            self.assertEqual(item['address_source_url'], entry['source_url'])
+
+    def test_hsinchu_other_floor_never_uses_sixth_floor_recipient(self):
+        config = json.loads((ROOT / 'data/special_offices.json').read_text(encoding='utf8'))
+        self.assertIsNone(matched_mailing_address({'新竹郵局營業管理科': config['新竹郵局營業管理科']},
+                                                 '新竹市東門街51號7樓'))
+
+    def test_verified_address_mapping_cannot_replace_explicit_recipient(self):
+        config = json.loads((ROOT / 'data/special_offices.json').read_text(encoding='utf8'))
+        matched = matched_mailing_address({'新竹郵局營業管理科': config['新竹郵局營業管理科']}, '新竹市東門街51號6樓')
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder, patch.object(update_site, 'DATA', Path(folder)):
+            update_site.atomic_write('stamps', dict(items=[dict(id='new', recipient='公告另指定單位', address='新竹市東門街51號6樓')]))
+            update_site.atomic_write('offices', dict(source_url='https://www.post.gov.tw/official.csv',
+                offices={}, mailing_addresses={'new': matched}))
+            update_site.reconcile_addresses()
+            self.assertEqual(update_site.read('stamps')['items'][0]['recipient'], '公告另指定單位')
+
     def test_named_counter_resolves_branch_and_keeps_original_recipient(self):
         stamps = [dict(recipient='屏東民生路郵局 集郵檯', address=''),
                   dict(recipient='不存在郵局 集郵檯', address=''),
