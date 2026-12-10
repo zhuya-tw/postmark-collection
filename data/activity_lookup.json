@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "桃園市|憲光二村眷村文化園區(龜山區大同路138巷內": {
+      "status": "not_found",
+      "checked_at": "2026-12-10",
+      "retry_after": "2026-12-11"
+    },
+    "臺中市|國立自然科學博物館(臺中市北區館前路1號)": {
+      "status": "verified",
+      "checked_at": "2026-12-10",
+      "retry_after": "2027-01-09",
+      "point": {
+        "name": "國立自然科學博物館",
+        "county": "臺中市",
+        "lat": 24.1573158,
+        "lon": 120.6667607,
+        "source_url": "https://www.openstreetmap.org/way/219414222",
+        "precision": "場地參考點，非臨局攤位精確位置",
+        "venue": "國立自然科學博物館（臺中市北區館前路1號）"
+      }
+    },
+    "高雄市|高雄市立六龜高級中學(高雄市六龜區光復路212號)": {
+      "status": "verified",
+      "checked_at": "2026-12-10",
+      "retry_after": "2027-01-09",
+      "point": {
+        "name": "高雄市立六龜高級中學",
+        "county": "高雄市",
+        "lat": 22.9931816,
+        "lon": 120.6348,
+        "source_url": "https://www.openstreetmap.org/way/353098787",
+        "precision": "場地參考點，非臨局攤位精確位置",
+        "venue": "高雄市立六龜高級中學（高雄市六龜區光復路212號）"
+      }
+    },
+    "花蓮縣|花蓮縣政府前石雕公園": {
+      "status": "not_found",
+      "checked_at": "2026-12-10",
+      "retry_after": "2026-12-11"
+    }
+  }
+}

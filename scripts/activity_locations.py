@@ -5,6 +5,7 @@ import re
 import unicodedata
 from zoneinfo import ZoneInfo
 from update_stamps import ROOT
+from discover_activity import discover_activity
 
 def normalize(value):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC',value).replace('台','臺'))
@@ -17,7 +18,7 @@ def is_current_location(item, point):
             and isinstance(point.get('lat'), (int,float)) and isinstance(point.get('lon'), (int,float))
             and 20 <= point['lat'] <= 27 and 118 <= point['lon'] <= 123)
 
-def build_activity_locations(offices, root=ROOT):
+def build_activity_locations(offices, root=ROOT, discover=False):
     records=json.loads((root/'data'/'stamps.json').read_text(encoding='utf8'))['items']
     venues=json.loads((root/'data'/'activity_venues.json').read_text(encoding='utf8'))['venues']
     for p in venues:
@@ -40,10 +41,12 @@ def build_activity_locations(offices, root=ROOT):
                 result[item['id']]=dict(name=p['name'],lat=p['lat'],lon=p['lon'],county=city[1] if city else '',source_url='https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901',precision='郵局參考點')
         if item['id'] in result:
             result[item['id']]['venue']=venue
-    return dict(updated_at=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat(),locations=result)
+    today = datetime.now(ZoneInfo('Asia/Taipei')).date()
+    checks = discover_activity(records,result,activity_venue,root,today=today) if discover else {}
+    return dict(updated_at=today.isoformat(),locations=result,checks=checks)
 
 def write_activity_locations(offices):
-    data=build_activity_locations(offices)
+    data=build_activity_locations(offices, discover=True)
     path=ROOT/'data'/'activity_locations.json'
     temp=path.with_suffix('.tmp')
     temp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

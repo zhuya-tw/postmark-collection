@@ -1,11 +1,14 @@
 const CRITICAL = new Set(['mailing-format-unrecognized','mailing-field-contamination',
   'recipient-contains-address','postcode-conflict','ambiguous-postcode','unresolved-mailing-recipient',
-  'missing-mailing-information','missing-postcode']);
+  'missing-mailing-information','missing-postcode','missing-activity-location',
+  'ambiguous-activity-location','activity-location-source-recheck']);
 const ADMIN = 'https://postmark-admin.joas0123.workers.dev/admin';
 const LABELS = {'mailing-format-unrecognized':'公告收件格式無法解析','mailing-field-contamination':'收件欄位內容混用',
   'recipient-contains-address':'收件人與地址未拆分','postcode-conflict':'郵遞區號與官方資料不一致',
   'ambiguous-postcode':'地址對到多個郵遞區號','unresolved-mailing-recipient':'收件單位與地址無法唯一對應',
-  'missing-mailing-information':'收件資訊缺漏','missing-postcode':'郵遞區號尚未查證'};
+  'missing-mailing-information':'收件資訊缺漏','missing-postcode':'郵遞區號尚未查證',
+  'missing-activity-location':'活動座標尚待核對','ambiguous-activity-location':'活動場地對到多個位置',
+  'activity-location-source-recheck':'活動座標查詢來源暫時失敗'};
 const changes = result => Number(result.meta?.changes ?? result.changes ?? 0);
 
 export async function ensureNotifications(env) {

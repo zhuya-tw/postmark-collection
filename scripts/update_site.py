@@ -14,7 +14,8 @@ from mailing import postal_parts, mailing_issues
 
 CRITICAL_MAILING_ISSUES = {'mailing-format-unrecognized', 'mailing-field-contamination',
                           'recipient-contains-address', 'postcode-conflict', 'ambiguous-postcode',
-                          'unresolved-mailing-recipient', 'missing-mailing-information', 'missing-postcode'}
+                          'unresolved-mailing-recipient', 'missing-mailing-information', 'missing-postcode',
+                          'missing-activity-location', 'ambiguous-activity-location', 'activity-location-source-recheck'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -147,7 +148,8 @@ def audit():
     location_file = DATA / 'activity_locations.json'
     if office_data.get('mailing_discovery', {}).get('failed_sources'):
         add('offices', dict(id='mailing-discovery', title='官方收件地址自動查找來源'), 'office-source-recheck')
-    locations = json.loads(location_file.read_text(encoding='utf8')).get('locations', {}) if location_file.exists() else {}
+    location_data = json.loads(location_file.read_text(encoding='utf8')) if location_file.exists() else {}
+    locations = location_data.get('locations', {})
     for source in ('stamps', 'commemorative', 'scenic'):
         for item in read(source)['items']:
             active = not item.get('unlisted') if source == 'scenic' else (
@@ -173,7 +175,11 @@ def audit():
                 if recipient_office.get('refresh_failed'):
                     add(source, item, 'office-source-recheck')
                 if date.fromisoformat(item['date']) >= today and not is_current_location(item, locations.get(item['id'])):
-                    add(source, item, 'missing-activity-location')
+                    status = location_data.get('checks', {}).get(item['id'])
+                    add(source, item, {'conflict':'ambiguous-activity-location',
+                        'source_error':'activity-location-source-recheck'}.get(status,'missing-activity-location'))
+                elif date.fromisoformat(item['date']) >= today and locations.get(item['id'], {}).get('refresh_failed'):
+                    add(source, item, 'activity-location-source-recheck')
                 if not item.get('recipient') or not item.get('address'):
                     add(source, item, 'missing-mailing-information')
                 if bool(item.get('recipient')) != bool(item.get('address')):

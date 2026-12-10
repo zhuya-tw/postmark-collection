@@ -17,6 +17,12 @@ function environment() {
   return {sqlite,DB,ALERTS_ENABLED:'true',RESEND_API_KEY:'test-only',ALERT_EMAIL_TO:'owner@example.test'};
 }
 const issue=(key='a')=>({key,text:'異常 '+key});
+test('venue review and coordinate source failures participate in incident notifications',()=>{
+  for(const kind of ['missing-activity-location','ambiguous-activity-location','activity-location-source-recheck']) {
+    const items=alertItems({issues:[{source:'stamps',id:'post-1',title:'活動',kind}]},'success');
+    assert.equal(items.length,1);assert.match(items[0].text,/活動/);
+  }
+});
 const update=(env,order,items)=>updateAlertState(env,'production',order,items,'https://github.com/zhuya-tw/postmark-collection/actions/runs/1');
 
 async function usingMail(callback) {

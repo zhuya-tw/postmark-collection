@@ -37,9 +37,10 @@ class AlertClassificationTest(unittest.TestCase):
         self.assertTrue(health['requires_attention'])
         self.assertIn('missing-postcode', {issue['kind'] for issue in health['issues']})
 
-    def test_complete_mailing_info_does_not_alert_for_unrelated_location_review(self):
+    def test_missing_activity_location_also_requires_attention(self):
         health = self.health()
-        self.assertFalse(health['requires_attention'])
+        self.assertTrue(health['requires_attention'])
+        self.assertIn('missing-activity-location', {issue['kind'] for issue in health['issues']})
 
     def test_expired_missing_mailing_info_does_not_send_daily_alert(self):
         health = self.health(date='2020-01-01', recipient='', address='')
