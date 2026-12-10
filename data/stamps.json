@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-10T15:30:38+08:00",
-  "update_status": "排程同步成功：本次取得 15 場，累計收錄 33 場（含歷史紀錄）",
+  "updated_at": "2026-12-10T15:49:16+08:00",
+  "update_status": "排程同步成功：本次取得 16 場，累計收錄 34 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
     "post-13342",
@@ -17,7 +17,8 @@
     "post-13364",
     "post-13366",
     "post-13367",
-    "post-13368"
+    "post-13368",
+    "post-13369"
   ],
   "items": [
     {
@@ -412,6 +413,22 @@
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13366&ID=507",
       "venue_note": "國立自然科學博物館（臺中市北區館前路1號）（郵件請寄:臺中民權路郵局）(主辦局:臺中民權路郵局)(局贈封:自印封(小封))(9時至15時)",
       "source_description": "中華郵政臨時郵局戳圖公告"
+    },
+    {
+      "id": "post-13369",
+      "date": "2026-12-19",
+      "region": "高雄",
+      "title": "高雄市立六龜高級中學70週年校慶",
+      "recipient": "新興郵局集郵服務中心",
+      "address": "800012 高雄市新興區中正三路179號1樓",
+      "address_status": "已核對官方收件單位及地址",
+      "image_url": "images/cache/5ca562c7ddeeae4e4ccd.jpg",
+      "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13369&ID=507",
+      "venue_note": "高雄市立六龜高級中學（高雄市六龜區光復路212號）（郵件請寄新興郵局集郵服務中心）(主辦局:高雄郵局)(局贈封:自印中型封)(10時30分至13時)",
+      "source_description": "中華郵政臨時郵局戳圖公告",
+      "address_source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=510",
+      "address_checked_at": "2026-12-10",
+      "address_note": "公告明列收件單位，地址已與中華郵政官方資料核對。"
     },
     {
       "id": "post-13368",
