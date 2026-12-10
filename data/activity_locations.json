@@ -19,6 +19,15 @@
       "precision": "郵局參考點",
       "venue": "臺東大同路郵局營業廳(臺東市大同路126號)"
     },
+    "2026-11-14-5": {
+      "name": "花蓮縣政府前石雕公園",
+      "lat": 23.99174,
+      "lon": 121.62117,
+      "county": "花蓮縣",
+      "source_url": "https://stone.hccc.gov.tw/zh-tw/Archives/CollectionDetail/27",
+      "precision": "府前石雕公園內雕塑參考點，非臨局攤位精確位置",
+      "venue": "花蓮縣政府前石雕公園(靠近府前路的「幸福補給站」)"
+    },
     "post-13348": {
       "name": "臺中民權路郵局",
       "lat": 24.139121,
@@ -154,6 +163,15 @@
       "precision": "郵局參考點",
       "venue": "新竹樹林頭郵局營業廳（新竹市東大路2段449號）"
     },
+    "post-13363": {
+      "name": "憲光二村眷村文化園區",
+      "lat": 24.992152,
+      "lon": 121.342167,
+      "county": "桃園市",
+      "source_url": "https://tcmb.culture.tw/zh-tw/detail?id=124243&indexCode=Culture_Place",
+      "precision": "園區參考點，非臨局攤位精確位置",
+      "venue": "憲光二村眷村文化園區（龜山區大同路138巷內"
+    },
     "post-13351": {
       "name": "新興郵局",
       "lat": 22.631026,
@@ -162,6 +180,15 @@
       "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
       "precision": "郵局參考點",
       "venue": "新興郵局集郵服務中心"
+    },
+    "post-13368": {
+      "name": "花蓮縣政府前石雕公園",
+      "lat": 23.99174,
+      "lon": 121.62117,
+      "county": "花蓮縣",
+      "source_url": "https://stone.hccc.gov.tw/zh-tw/Archives/CollectionDetail/27",
+      "precision": "府前石雕公園內雕塑參考點，非臨局攤位精確位置",
+      "venue": "花蓮縣政府前石雕公園"
     },
     "post-13356": {
       "name": "祝山觀日平台",
@@ -180,6 +207,39 @@
       "source_url": "https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=205",
       "precision": "園區參考點，非貨櫃屋精確位置",
       "venue": "佳樂水風景區(售票處旁停車場貨櫃屋)"
+    },
+    "post-13367": {
+      "name": "屏東科技大學圖書與會展館",
+      "lat": 22.645763868831544,
+      "lon": 120.61022183835388,
+      "county": "屏東縣",
+      "source_url": "https://archive.npust.edu.tw/參觀資訊/",
+      "precision": "館內校史館官方地圖參考點，非A展覽館攤位精確位置",
+      "venue": "屏東科技大學圖書與會展A展覽館"
+    },
+    "post-13366": {
+      "name": "國立自然科學博物館",
+      "county": "臺中市",
+      "lat": 24.1573158,
+      "lon": 120.6667607,
+      "source_url": "https://www.openstreetmap.org/way/219414222",
+      "precision": "場地參考點，非臨局攤位精確位置",
+      "venue": "國立自然科學博物館（臺中市北區館前路1號）",
+      "refresh_failed": false
+    },
+    "post-13369": {
+      "name": "高雄市立六龜高級中學",
+      "county": "高雄市",
+      "lat": 22.9931816,
+      "lon": 120.6348,
+      "source_url": "https://www.openstreetmap.org/way/353098787",
+      "precision": "場地參考點，非臨局攤位精確位置",
+      "venue": "高雄市立六龜高級中學（高雄市六龜區光復路212號）",
+      "refresh_failed": false
     }
+  },
+  "checks": {
+    "post-13366": "verified",
+    "post-13369": "verified"
   }
 }
