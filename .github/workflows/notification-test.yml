@@ -1,0 +1,20 @@
+name: 郵戳慢慢集 Email 通知測試
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_notification_test:
+        description: '確認執行通知測試：此流程會刻意失敗，正式網站與資料不受影響'
+        required: true
+        default: false
+        type: boolean
+permissions: {}
+jobs:
+  email-notification-test:
+    if: inputs.confirm_notification_test == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 模擬異常以測試 GitHub 失敗通知
+        run: |
+          echo "::error title=Email 通知測試::這是經管理者確認的通知測試，刻意以失敗結束。正式網站與資料不受影響。"
+          exit 1
