@@ -14,7 +14,7 @@ from mailing import postal_parts, mailing_issues
 
 CRITICAL_MAILING_ISSUES = {'mailing-format-unrecognized', 'mailing-field-contamination',
                           'recipient-contains-address', 'postcode-conflict', 'ambiguous-postcode',
-                          'unresolved-mailing-recipient'}
+                          'unresolved-mailing-recipient', 'missing-mailing-information', 'missing-postcode'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
