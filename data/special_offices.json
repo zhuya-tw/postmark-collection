@@ -10,7 +10,18 @@
       "45號"
     ],
     "checked_at": "2026-11-16",
-    "service_note": "博物館內設置。郵寄索戳方式與受理情形請先洽館方。"
+    "service_note": "博物館內設置。郵寄索戳方式與受理情形請先洽館方。",
+    "verification_sources": [
+      {
+        "url": "https://www.post.gov.tw/post/FileCenter/post_ww2/stampmark/picture/place0911.pdf",
+        "format": "pdf",
+        "terms": [
+          "郵政博物館",
+          "100056臺北市重慶南路2段45號"
+        ],
+        "window": 120
+      }
+    ]
   },
   "臺灣桃園國際機場郵局第一航廈郵務延伸工作站": {
     "name": "臺灣桃園國際機場郵局第一航廈郵務延伸工作站",
@@ -23,7 +34,45 @@
     ],
     "placement_source_url": "https://www.post.gov.tw/post/FileCenter/post_ww2/Bulletin_File/files/1400578703219/9BFB486E-6D53-4184-9A81-B47677A4A9AE.pdf",
     "checked_at": "2026-11-16",
-    "service_note": "第一航廈延伸工作站，與第二航廈的機場郵局地址不同。此為設置位置；郵寄索戳請先向臺灣桃園國際機場郵局確認收件方式。"
+    "service_note": "第一航廈延伸工作站，與第二航廈的機場郵局地址不同。此為設置位置；郵寄索戳請先向臺灣桃園國際機場郵局確認收件方式。",
+    "primary_source": {
+      "url": "https://admin.taiwan.net.tw/zh-TW/Organize/Articles?a=194",
+      "terms": [
+        "第一航廈",
+        "航站南路15號"
+      ],
+      "requires": [
+        {
+          "url": "https://www.post.gov.tw/post/FileCenter/post_ww2/Bulletin_File/files/1400578703219/9BFB486E-6D53-4184-9A81-B47677A4A9AE.pdf",
+          "format": "pdf",
+          "terms": [
+            "臺灣桃園國際機場郵局",
+            "第一航廈出境大廳增設延伸郵務工作站"
+          ],
+          "window": 200
+        }
+      ]
+    },
+    "verification_sources": [
+      {
+        "url": "https://media.taiwan.net.tw/zh-tw/portal/travel/details/tourismservicesite_a15010000h_000001",
+        "terms": [
+          "桃園國際機場旅客服務中心-第一航廈",
+          "桃園市大園區航站南路15號"
+        ],
+        "requires": [
+          {
+            "url": "https://www.post.gov.tw/post/FileCenter/post_ww2/Bulletin_File/files/1400578703219/9BFB486E-6D53-4184-9A81-B47677A4A9AE.pdf",
+            "format": "pdf",
+            "terms": [
+              "臺灣桃園國際機場郵局",
+              "第一航廈出境大廳增設延伸郵務工作站"
+            ],
+            "window": 200
+          }
+        ]
+      }
+    ]
   },
   "故宮南部院區郵務櫃檯": {
     "name": "故宮南部院區郵務櫃檯",
@@ -60,7 +109,18 @@
       "高雄市新興區中正三路179號1樓"
     ],
     "checked_at": "2026-11-25",
-    "phone": ""
+    "phone": "",
+    "verification_sources": [
+      {
+        "url": "https://subservices.post.gov.tw/post/internet/Philately/index.jsp?ID=510",
+        "terms": [
+          "新興郵局",
+          "800012",
+          "高雄市新興區中正三路179號1樓"
+        ],
+        "window": 180
+      }
+    ]
   },
   "臺南集郵中心": {
     "name": "臺南集郵中心",
@@ -72,7 +132,17 @@
       "臺南市北區成功路6號2樓"
     ],
     "checked_at": "2026-11-25",
-    "phone": ""
+    "phone": "",
+    "verification_sources": [
+      {
+        "url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=510",
+        "terms": [
+          "臺南成功路郵局",
+          "704401臺南市北區成功路6號2樓"
+        ],
+        "window": 120
+      }
+    ]
   },
   "臺中郵局營業管理科": {
     "name": "臺中郵局營業管理科",
@@ -83,7 +153,17 @@
       "400700臺中市中區民權路86號7樓"
     ],
     "checked_at": "2026-11-25",
-    "phone": ""
+    "phone": "",
+    "verification_sources": [
+      {
+        "url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_no=75677&news_type=latest_news",
+        "terms": [
+          "400700臺中市中區民權路86號7樓",
+          "臺中郵局營業管理科"
+        ],
+        "window": 180
+      }
+    ]
   },
   "新竹郵局營業管理科": {
     "name": "新竹郵局營業管理科",
@@ -99,7 +179,26 @@
       "新竹市東門街51號6樓",
       "新竹市東區東門街51號6樓"
     ],
-    "mailing_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。"
+    "mailing_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。",
+    "primary_source": {
+      "url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73497&news_type=history_news",
+      "terms": [
+        "300027新竹市東門街51號6樓",
+        "新竹郵局營業管理科"
+      ],
+      "record_pattern": "300027新竹市(?:東區)?東門街51號\\d+樓新竹郵局營業管理科"
+    },
+    "verification_sources": [
+      {
+        "url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=72826&news_type=history_news",
+        "terms": [
+          "300027新竹市東門街51號6樓",
+          "新竹郵局營業管理科"
+        ],
+        "window": 180,
+        "record_pattern": "300027新竹市(?:東區)?東門街51號\\d+樓新竹郵局營業管理科"
+      }
+    ]
   }
 }
 

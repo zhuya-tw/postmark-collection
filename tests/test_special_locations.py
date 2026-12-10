@@ -6,11 +6,61 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from special_locations import parse_agencies, refresh_special_offices, verify_special_source
+from special_locations import parse_agencies, refresh_special_offices, verify_special_source, refresh_agencies, parse_agency_csv, AGENCIES, AGENCY_CSV, SourceConflict
 from update_catalogs import scenic_relocation
 
 
 class SpecialLocationsTest(unittest.TestCase):
+    def test_agency_csv_and_targeted_html_are_independent_fallbacks(self):
+        import csv,io
+        data=io.StringIO(); writer=csv.writer(data)
+        writer.writerow(['名稱','郵遞區號','營業地址','電話','指定請票郵局'])
+        for name in AGENCIES: writer.writerow([name,'890007','測試路1號','123','901支局'])
+        with patch('special_locations.get',return_value=data.getvalue()) as fetch:
+            result=refresh_agencies({},'2026-12-10')
+        self.assertEqual(fetch.call_count,1)
+        self.assertEqual(len(result),6)  # five agencies, one additional alias
+        self.assertNotIn('901',result['金門民俗村郵政代辦所']['address'])
+        def website(url,params=None,**kwargs):
+            if url==AGENCY_CSV: raise OSError('CSV temporarily offline')
+            city=params['search_text']
+            names=[name for name,(prefix,_) in AGENCIES.items() if prefix.startswith(city) and name!='金門大膽島郵政代辦所']
+            return '<table>'+''.join('<tr>'+''.join('<td>'+v+'</td>' for v in [name,'890007','測試路1號','123','','','','',''])+'</tr>' for name in names)+'</table>'
+        with patch('special_locations.get',side_effect=website):
+            fallback=refresh_agencies(result,'2026-12-11')
+        self.assertTrue(fallback['金門大膽島郵政代辦所']['refresh_failed'])
+        self.assertNotIn('refresh_failed',fallback['金門民俗村郵政代辦所'])
+        self.assertEqual(fallback['金門民俗村郵政代辦所']['checked_at'],'2026-12-11')
+
+    def test_official_conflict_is_not_hidden_by_an_older_backup(self):
+        source=dict(url='https://www.post.gov.tw/current',terms=['300027新竹市東門街51號6樓新竹郵局營業管理科'],
+                    record_pattern=r'300027新竹市東門街51號\d+樓新竹郵局營業管理科')
+        saved=dict(source_url=source['url'],verification_terms=source['terms'],primary_source=source,
+            verification_sources=[dict(url='https://www.post.gov.tw/old',terms=['6樓'])])
+        with patch('special_locations.get',return_value='300027新竹市東門街51號7樓新竹郵局營業管理科') as fetch:
+            with self.assertRaises(SourceConflict): verify_special_source(saved)
+            self.assertEqual(fetch.call_count,1)
+
+    def test_agency_county_lookup_continues_to_later_pages(self):
+        def website(url,params=None,**kwargs):
+            if url==AGENCY_CSV: raise OSError('offline')
+            city,page=params['search_text'],params['topage']
+            names=[name for name,(prefix,_) in AGENCIES.items() if prefix.startswith(city)]
+            if city=='高雄市' and page!=3: names=[]
+            return '共40筆<table>'+''.join('<tr>'+''.join('<td>'+v+'</td>' for v in [name,'890007','測試路1號','123','','','','',''])+'</tr>' for name in names)+'</table>'
+        with patch('special_locations.get',side_effect=website):
+            records=refresh_agencies({},'2026-12-10')
+        self.assertEqual(len(records),6)
+        self.assertTrue(records['高雄南沙群島郵政代辦所']['source_url'].endswith('topage=3'))
+
+    def test_airport_backup_requires_postal_station_evidence_too(self):
+        saved=dict(source_url='https://admin.taiwan.net.tw/primary',verification_terms=['unavailable'],
+            verification_sources=[dict(url='https://media.taiwan.net.tw/address',terms=['第一航廈','航站南路15號'],
+                requires=[dict(url='https://www.post.gov.tw/station',terms=['第一航廈延伸郵務工作站'])])])
+        def html(url,**kwargs): return '第一航廈航站南路15號' if 'media.' in url else '首頁'
+        with patch('special_locations.get',side_effect=html):
+            with self.assertRaises(ValueError): verify_special_source(saved)
+
     def test_official_backup_requires_same_row_name_and_full_postcode_address(self):
         saved=dict(source_url='https://south.npm.gov.tw/info',verification_terms=['郵局','故宮大道888號'],
             verification_sources=[dict(url='https://www.post.gov.tw/list.pdf',format='pdf',

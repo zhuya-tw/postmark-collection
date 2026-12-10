@@ -18,7 +18,8 @@ function environment() {
 }
 const issue=(key='a')=>({key,text:'異常 '+key});
 test('venue review and coordinate source failures participate in incident notifications',()=>{
-  for(const kind of ['missing-activity-location','ambiguous-activity-location','activity-location-source-recheck']) {
+  for(const kind of ['missing-activity-location','ambiguous-activity-location','activity-location-source-recheck',
+    'office-source-recheck','missing-office-address']) {
     const items=alertItems({issues:[{source:'stamps',id:'post-1',title:'活動',kind}]},'success');
     assert.equal(items.length,1);assert.match(items[0].text,/活動/);
   }
