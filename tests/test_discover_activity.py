@@ -30,6 +30,9 @@ class DiscoveryTest(unittest.TestCase):
                     {**candidate(),'lat':'NaN'}, {**candidate(),'lat':'91'}]:
             self.assertEqual(select_candidate([row],'測試公園','臺中市'),('not_found',None))
         self.assertEqual(select_candidate([candidate(),candidate(identity=2)],'測試公園','臺中市'),('conflict',None))
+        row=candidate();row['address'].update(house_number='9',road='公園路')
+        self.assertEqual(select_candidate([row],'測試公園','臺中市','測試公園（公園路1號）'),('not_found',None))
+        self.assertEqual(select_candidate([row],'測試公園','臺中市','測試公園（其他路9號）'),('not_found',None))
 
     def test_cache_retries_misses_and_retains_same_venue_on_outage(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as folder:

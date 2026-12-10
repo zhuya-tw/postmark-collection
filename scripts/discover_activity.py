@@ -40,7 +40,7 @@ def venue_identity(item, venue):
     return name, counties[0]
 
 
-def select_candidate(rows, name, county):
+def select_candidate(rows, name, county, venue=''):
     candidates = {}
     for row in rows:
         address = row.get('address', {})
@@ -49,6 +49,11 @@ def select_candidate(rows, name, county):
         if county not in cities: continue
         names = [row.get('name',''), *row.get('namedetails',{}).values()]
         if norm(name) not in {norm(v) for v in names if isinstance(v,str)}: continue
+        announced_number = re.search(r'(\d+(?:之\d+)?)號',norm(venue))
+        number = norm(str(address.get('house_number','')))
+        if announced_number and number and announced_number[1] != number: continue
+        road = norm(address.get('road',''))
+        if road and re.search(r'[路街]',venue) and road not in norm(venue): continue
         try:
             lat, lon = float(row['lat']), float(row['lon'])
         except (ValueError, TypeError, KeyError): continue
@@ -93,7 +98,7 @@ def discover_activity(records, locations, venue_of, root, today=None, lookup=Non
             if requests_used: pause(15.1)
             requests_used += 1
             try:
-                status, point = select_candidate(lookup(name,county),name,county)
+                status, point = select_candidate(lookup(name,county),name,county,venue)
                 entry = dict(status=status,checked_at=today.isoformat(),
                     retry_after=(today+timedelta(days=30 if point else 1)).isoformat())
                 if point: entry['point'] = dict(point,venue=venue)
