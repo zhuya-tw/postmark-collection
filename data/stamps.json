@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T14:43:28+08:00",
+  "updated_at": "2026-12-10T14:53:48+08:00",
   "update_status": "排程同步成功：本次取得 15 場，累計收錄 33 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
@@ -358,13 +358,18 @@
       "date": "2026-12-06",
       "region": "新竹",
       "title": "2026新竹城市馬拉松 RUN LIKE WIND",
-      "recipient": "",
-      "address": "新竹市東門街51號6樓",
-      "address_status": "僅列收件地址，局名待確認",
+      "recipient": "新竹郵局營業管理科",
+      "address": "300027 新竹市東區東門街51號6樓",
+      "address_status": "公告地址已核對官方郵遞區號",
       "image_url": "images/cache/08bf5add13ecb8cbe219.jpg",
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13364&ID=507",
       "venue_note": "新竹樹林頭郵局營業廳（新竹市東大路2段449號）（郵件請寄：新竹市東門街51號6樓）(主辦局:新竹郵局)(局贈封:無)(9時至12時)",
-      "source_description": "中華郵政臨時郵局戳圖公告"
+      "source_description": "中華郵政臨時郵局戳圖公告",
+      "recipient_source_url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73497&news_type=history_news",
+      "address_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。",
+      "announced_address": "新竹市東門街51號6樓",
+      "address_source_url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73497&news_type=history_news",
+      "address_checked_at": "2026-12-10"
     },
     {
       "id": "post-13363",
