@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T15:49:16+08:00",
+  "updated_at": "2026-12-10T15:56:46+08:00",
   "update_status": "排程同步成功：本次取得 16 場，累計收錄 34 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
@@ -425,10 +425,7 @@
       "image_url": "images/cache/5ca562c7ddeeae4e4ccd.jpg",
       "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13369&ID=507",
       "venue_note": "高雄市立六龜高級中學（高雄市六龜區光復路212號）（郵件請寄新興郵局集郵服務中心）(主辦局:高雄郵局)(局贈封:自印中型封)(10時30分至13時)",
-      "source_description": "中華郵政臨時郵局戳圖公告",
-      "address_source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=510",
-      "address_checked_at": "2026-12-10",
-      "address_note": "公告明列收件單位，地址已與中華郵政官方資料核對。"
+      "source_description": "中華郵政臨時郵局戳圖公告"
     },
     {
       "id": "post-13368",
