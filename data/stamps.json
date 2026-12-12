@@ -1,18 +1,16 @@
 {
-  "updated_at": "2026-12-11T23:06:21+08:00",
-  "update_status": "排程同步成功：本次取得 16 場，累計收錄 34 場（含歷史紀錄）",
+  "updated_at": "2026-12-12T22:48:21+08:00",
+  "update_status": "排程同步成功：本次取得 14 場，累計收錄 34 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
     "post-13342",
     "post-13345",
     "post-13351",
     "post-13356",
-    "post-13357",
     "post-13358",
     "post-13359",
     "post-13360",
     "post-13361",
-    "post-13362",
     "post-13363",
     "post-13364",
     "post-13366",
@@ -370,7 +368,7 @@
       "address_note": "臨局公告指定寄件地址與新竹郵局官方索戳公告的營業管理科收件地址交叉核對，保留公告指定6樓。",
       "announced_address": "新竹市東門街51號6樓",
       "address_source_url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73497&news_type=history_news",
-      "address_checked_at": "2026-12-11"
+      "address_checked_at": "2026-12-12"
     },
     {
       "id": "post-13363",
@@ -441,7 +439,7 @@
       "source_description": "中華郵政臨時郵局戳圖公告",
       "announced_address": "花蓮市中山路408號",
       "address_source_url": "https://www.post.gov.tw/post/internet/Templates/getOpenDataFile.jsp?vkey=B484EB27-B3F0-4D02-8F62-047D20C64078",
-      "address_checked_at": "2026-12-11"
+      "address_checked_at": "2026-12-12"
     },
     {
       "id": "post-13356",
