@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-16",
   "source_ids": [
     "12951",
     "12962",
@@ -14,9 +14,19 @@
     "13254",
     "13319",
     "13321",
-    "13323"
+    "13323",
+    "13370"
   ],
   "items": [
+    {
+      "id": "13370",
+      "title": "二二八事件八十週年和平紀念",
+      "date": "2027-02-17",
+      "official_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13370&ID=506",
+      "end_date": "2027-02-17",
+      "location_url": "https://www.post.gov.tw/post/FileCenter/post_ww2/stampmark/picture/116_紀念郵戳_228_置放公告.pdf",
+      "image_url": "https://www.post.gov.tw/post/FileCenter/post_ww2/stampmark/picture/0831台灣百合紀念郵戳.jpg"
+    },
     {
       "id": "13321",
       "title": "臺北2026世界郵展紀念(郵票)",
