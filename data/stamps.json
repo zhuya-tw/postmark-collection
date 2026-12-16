@@ -1,13 +1,12 @@
 {
-  "updated_at": "2026-12-16T19:44:45+08:00",
-  "update_status": "排程同步成功：本次取得 9 場，累計收錄 34 場（含歷史紀錄）",
+  "updated_at": "2026-12-17T05:04:08+08:00",
+  "update_status": "排程同步成功：本次取得 8 場，累計收錄 34 場（含歷史紀錄）",
   "source_url": "https://www.post.gov.tw/post/internet/Philately/index.jsp?ID=507",
   "source_ids": [
     "post-13342",
     "post-13351",
     "post-13356",
     "post-13363",
-    "post-13364",
     "post-13366",
     "post-13367",
     "post-13368",
@@ -434,7 +433,7 @@
       "source_description": "中華郵政臨時郵局戳圖公告",
       "announced_address": "花蓮市中山路408號",
       "address_source_url": "https://www.post.gov.tw/post/internet/Templates/getOpenDataFile.jsp?vkey=B484EB27-B3F0-4D02-8F62-047D20C64078",
-      "address_checked_at": "2026-12-16"
+      "address_checked_at": "2026-12-17"
     },
     {
       "id": "post-13356",
