@@ -217,6 +217,42 @@
       "precision": "館內校史館官方地圖參考點，非A展覽館攤位精確位置",
       "venue": "屏東科技大學圖書與會展A展覽館"
     },
+    "post-13373": {
+      "name": "苗栗中苗郵局",
+      "lat": 24.558433,
+      "lon": 120.820839,
+      "county": "苗栗縣",
+      "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
+      "precision": "郵局參考點",
+      "venue": "苗栗中苗郵局-自動櫃員機旁"
+    },
+    "post-13374": {
+      "name": "苗栗中苗郵局",
+      "lat": 24.558433,
+      "lon": 120.820839,
+      "county": "苗栗縣",
+      "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
+      "precision": "郵局參考點",
+      "venue": "苗栗中苗郵局-i郵箱旁"
+    },
+    "post-13375": {
+      "name": "苗栗中苗郵局",
+      "lat": 24.558433,
+      "lon": 120.820839,
+      "county": "苗栗縣",
+      "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
+      "precision": "郵局參考點",
+      "venue": "苗栗中苗郵局-集郵檯"
+    },
+    "post-13376": {
+      "name": "苗栗中苗郵局",
+      "lat": 24.558433,
+      "lon": 120.820839,
+      "county": "苗栗縣",
+      "source_url": "https://www.post.gov.tw/post/internet/I_location/index.jsp?ID=1901",
+      "precision": "郵局參考點",
+      "venue": "苗栗中苗郵局-營業廳"
+    },
     "post-13366": {
       "name": "國立自然科學博物館",
       "county": "臺中市",
@@ -240,6 +276,8 @@
   },
   "checks": {
     "post-13366": "verified",
-    "post-13369": "verified"
+    "post-13369": "verified",
+    "post-13372": "not_found",
+    "post-13371": "not_found"
   }
 }
