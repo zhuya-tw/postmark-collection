@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-10",
+  "checked_at": "2026-12-17",
   "venues": [
     {
       "name": "臺北世界貿易中心展覽一館",
@@ -91,6 +91,30 @@
       "county": "屏東縣",
       "source_url": "https://archive.npust.edu.tw/參觀資訊/",
       "precision": "館內校史館官方地圖參考點，非A展覽館攤位精確位置"
+    },
+    {
+      "name": "花博公園圓山廣場（圓山站1號出口旁）",
+      "match_all": [
+        "花博公園圓山廣場",
+        "圓山站1號出口"
+      ],
+      "lat": 25.070785,
+      "lon": 121.520033,
+      "county": "臺北市",
+      "source_url": "https://data.gov.tw/dataset/128428",
+      "precision": "臺北捷運圓山站1號出口參考點"
+    },
+    {
+      "name": "宏毅宏榮宏南聯合活動中心",
+      "match_all": [
+        "宏毅宏榮宏南聯合活動中心",
+        "宏毅二路南十二巷2號"
+      ],
+      "lat": 22.7105653,
+      "lon": 120.3073719,
+      "county": "高雄市",
+      "source_url": "https://data.gov.tw/dataset/177859",
+      "precision": "高雄市政府門牌座標轉換為經緯度"
     }
   ]
 }

@@ -223,9 +223,17 @@ def merge_record(item, previous, verified):
         _, announced_street = postal_parts(item.get('address', ''))
         _, verified_street = postal_parts(override.get('address', ''))
         address_matches = not announced_street or verified_street.endswith(announced_street)
+        expected_original = override.get('corrects_announced_address', '')
+        correction_matches = (
+            bool(expected_original)
+            and original_recipient == verified_recipient
+            and postal_parts(item.get('address', '')) == postal_parts(expected_original)
+        )
+        if correction_matches and not address_matches:
+            item['announced_address'] = item['address']
         for field in ('recipient', 'address', 'address_status', 'address_source_url',
                       'address_checked_at', 'address_note'):
-            if override.get(field) and recipient_matches and (field == 'recipient' or address_matches):
+            if override.get(field) and recipient_matches and (field == 'recipient' or address_matches or correction_matches):
                 item[field] = override[field]
     return item
 

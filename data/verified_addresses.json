@@ -135,5 +135,49 @@
     "address_status": "已核對官方收件單位及地址",
     "address_source_url": "https://www.post.gov.tw/post/internet/Philately/sz_stampmark_dtl.jsp?temp_sn=13362&ID=507",
     "address_checked_at": "2026-12-01"
+  },
+  "post-13371": {
+    "recipient": "臺北郵局營業管理科",
+    "address": "100003 臺北市中正區忠孝西路一段114號6樓",
+    "address_status": "已核對官方收件單位及地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Group/index.jsp?ID=1425870863719&control_type=page&group_name=q_localpost&news_cat=6&news_no=73909&news_type=most_click",
+    "address_checked_at": "2026-12-17",
+    "address_note": "本場公告指定臺北郵局營業管理科，地址及樓層依該科官方索戳收件資訊補齊。"
+  },
+  "post-13373": {
+    "recipient": "苗栗郵局營業行銷科",
+    "address": "360009 苗栗縣苗栗市中正路532號5樓",
+    "address_status": "已比對郵局局址及官方索戳收件地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Q_localpost/index.jsp?ID=12190101&control_type=page&group_name=&news_cat=1219&news_no=74697&news_type=history_news",
+    "address_checked_at": "2026-12-17",
+    "address_note": "本場公告原文為中山路。地址依苗栗中苗郵局官方局址與同一營業行銷科的索戳收件公告交叉核對為中正路532號5樓。",
+    "corrects_announced_address": "苗栗市中山路532號5樓"
+  },
+  "post-13374": {
+    "recipient": "苗栗郵局營業行銷科",
+    "address": "360009 苗栗縣苗栗市中正路532號5樓",
+    "address_status": "已比對郵局局址及官方索戳收件地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Q_localpost/index.jsp?ID=12190101&control_type=page&group_name=&news_cat=1219&news_no=74697&news_type=history_news",
+    "address_checked_at": "2026-12-17",
+    "address_note": "本場公告原文為中山路。地址依苗栗中苗郵局官方局址與同一營業行銷科的索戳收件公告交叉核對為中正路532號5樓。",
+    "corrects_announced_address": "苗栗市中山路532號5樓"
+  },
+  "post-13375": {
+    "recipient": "苗栗郵局營業行銷科",
+    "address": "360009 苗栗縣苗栗市中正路532號5樓",
+    "address_status": "已比對郵局局址及官方索戳收件地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Q_localpost/index.jsp?ID=12190101&control_type=page&group_name=&news_cat=1219&news_no=74697&news_type=history_news",
+    "address_checked_at": "2026-12-17",
+    "address_note": "本場公告原文為中山路。地址依苗栗中苗郵局官方局址與同一營業行銷科的索戳收件公告交叉核對為中正路532號5樓。",
+    "corrects_announced_address": "苗栗市中山路532號5樓"
+  },
+  "post-13376": {
+    "recipient": "苗栗郵局營業行銷科",
+    "address": "360009 苗栗縣苗栗市中正路532號5樓",
+    "address_status": "已比對郵局局址及官方索戳收件地址",
+    "address_source_url": "https://www.post.gov.tw/post/internet/Q_localpost/index.jsp?ID=12190101&control_type=page&group_name=&news_cat=1219&news_no=74697&news_type=history_news",
+    "address_checked_at": "2026-12-17",
+    "address_note": "本場公告原文為中山路。地址依苗栗中苗郵局官方局址與同一營業行銷科的索戳收件公告交叉核對為中正路532號5樓。",
+    "corrects_announced_address": "苗栗市中山路532號5樓"
   }
 }

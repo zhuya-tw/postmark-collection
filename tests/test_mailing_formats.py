@@ -54,6 +54,18 @@ class MailingFormatsTest(unittest.TestCase):
         result = merge_record(fresh, None, {'post-1': dict(recipient='甲郵局', address='臺北市舊路1號')})
         self.assertEqual(result['address'], '臺北市新路2號')
 
+    def test_verified_correction_requires_exact_recipient_and_original_address(self):
+        fresh = dict(id='post-1', recipient='甲郵局', address='臺北市舊路1號',
+                     image_url='', official_url='https://www.post.gov.tw/?temp_sn=1',
+                     venue_note='(郵件請寄甲郵局 地址:臺北市舊路1號)')
+        overrides = {'post-1': dict(recipient='甲郵局', address='100003 臺北市正路1號',
+                                    corrects_announced_address='臺北市舊路1號')}
+        result = merge_record(fresh, None, overrides)
+        self.assertEqual(result['address'], '100003 臺北市正路1號')
+        self.assertEqual(result['announced_address'], '臺北市舊路1號')
+        moved = dict(fresh, address='臺北市新路2號')
+        self.assertEqual(merge_record(moved, None, overrides)['address'], moved['address'])
+
     def test_unsupported_format_is_reported(self):
         recipient, address, status = recipient_from_notes('(郵件請寄甲郵局(請先聯繫)乙郵局(某市某路1號))')
         self.assertEqual((recipient, address), ('', ''))
