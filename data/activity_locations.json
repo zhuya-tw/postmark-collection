@@ -190,6 +190,15 @@
       "precision": "府前石雕公園內雕塑參考點，非臨局攤位精確位置",
       "venue": "花蓮縣政府前石雕公園"
     },
+    "post-13372": {
+      "name": "宏毅宏榮宏南聯合活動中心",
+      "lat": 22.7105653,
+      "lon": 120.3073719,
+      "county": "高雄市",
+      "source_url": "https://data.gov.tw/dataset/177859",
+      "precision": "高雄市政府門牌座標轉換為經緯度",
+      "venue": "宏毅宏榮宏南聯合活動中心(高雄市楠梓區宏毅二路南十二巷2號)"
+    },
     "post-13356": {
       "name": "祝山觀日平台",
       "lat": 23.510273,
@@ -207,6 +216,15 @@
       "source_url": "https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=205",
       "precision": "園區參考點，非貨櫃屋精確位置",
       "venue": "佳樂水風景區(售票處旁停車場貨櫃屋)"
+    },
+    "post-13371": {
+      "name": "花博公園圓山廣場（圓山站1號出口旁）",
+      "lat": 25.070785,
+      "lon": 121.520033,
+      "county": "臺北市",
+      "source_url": "https://data.gov.tw/dataset/128428",
+      "precision": "臺北捷運圓山站1號出口參考點",
+      "venue": "臺北市花博公園圓山廣場(捷運圓山站1號出口旁)（本場臨局不受理報值郵件）"
     },
     "post-13367": {
       "name": "屏東科技大學圖書與會展館",
@@ -276,8 +294,6 @@
   },
   "checks": {
     "post-13366": "verified",
-    "post-13369": "verified",
-    "post-13372": "not_found",
-    "post-13371": "not_found"
+    "post-13369": "verified"
   }
 }
