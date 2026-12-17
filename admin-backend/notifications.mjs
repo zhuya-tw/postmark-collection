@@ -100,8 +100,8 @@ export async function deliverNotifications(env, stream='production') {
 
 export async function notificationStatus(env) {
   await ensureNotifications(env);
-  const counts = await env.DB.prepare('SELECT COUNT(*) AS pending FROM alert_outbox WHERE stream=? AND sent IS NULL').bind('production').first();
-  const last = await env.DB.prepare('SELECT MAX(sent) AS sent FROM alert_outbox WHERE stream=?').bind('production').first();
+  const counts = await env.DB.prepare('SELECT COUNT(*) AS pending FROM alert_outbox WHERE stream IN (?,?) AND sent IS NULL').bind('production','sync-watchdog').first();
+  const last = await env.DB.prepare('SELECT MAX(sent) AS sent FROM alert_outbox WHERE stream IN (?,?)').bind('production','sync-watchdog').first();
   return {enabled:env.ALERTS_ENABLED==='true',configured:notificationReady(env),pending:counts.pending,last_sent:last.sent};
 }
 

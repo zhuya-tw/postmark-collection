@@ -1,4 +1,5 @@
 import {notificationReport, notificationReady, updateAlertState, deliverNotifications, notificationStatus} from './notifications.mjs';
+import {checkSync, watchdogEnabled} from './sync-watchdog.mjs';
 const PUBLIC_SITE = 'https://zhuya-tw.github.io/postmark-collection/';
 const PUBLIC_ORIGIN = new URL(PUBLIC_SITE).origin;
 const OWNER_ID = 353211348;
@@ -225,6 +226,7 @@ export default {
       if (path === '/api/report' && request.method === 'POST') return await saveReport(request, env);
       if (path === '/api/notification-report' && request.method === 'POST') {
         if (!await validReportToken(request, env)) throw new HttpError(401, '未授權');
+        if (watchdogEnabled(env)) return json({enabled:true, deferred:true});
         return json(await notificationReport(await readJson(request, 2048), env));
       }
       if (path === '/api/notification-test' && request.method === 'POST') {
@@ -260,6 +262,10 @@ export default {
     }
   },
   async scheduled(event, env) {
+    if (event.cron === '7,22,37,52 * * * *') {
+      await checkSync(env);
+      return;
+    }
     if (notificationReady(env)) await deliverNotifications(env);
     await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(Date.now()),

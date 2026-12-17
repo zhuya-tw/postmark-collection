@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {ensureNotifications,updateAlertState,deliverNotifications,notificationReport,alertItems} from './notifications.mjs';
+import {checkSync} from './sync-watchdog.mjs';
 
 function environment() {
   const sqlite = new DatabaseSync(':memory:');
@@ -17,6 +18,47 @@ function environment() {
   return {sqlite,DB,ALERTS_ENABLED:'true',RESEND_API_KEY:'test-only',ALERT_EMAIL_TO:'owner@example.test'};
 }
 const issue=(key='a')=>({key,text:'異常 '+key});
+
+test('watchdog dispatches once and sends a single failure notice followed by recovery', async () => {
+  const env = {...environment(), SYNC_DISPATCH_TOKEN:'test-dispatch'};
+  const original = globalThis.fetch;
+  const now = Date.parse('2026-12-17T09:52:00Z');
+  let runs = [], dispatches = [], mails = [];
+  globalThis.fetch = async (url, options) => {
+    if (url.endsWith('/dispatches')) {
+      dispatches.push(JSON.parse(options.body));
+      return new Response(null,{status:204});
+    }
+    if (url.includes('/runs?')) return Response.json({workflow_runs:runs});
+    assert.equal(url,'https://api.resend.com/emails');
+    mails.push(JSON.parse(options.body));
+    return Response.json({id:'mail-'+mails.length});
+  };
+  try {
+    await Promise.all([checkSync(env,now),checkSync(env,now)]);
+    assert.equal(dispatches.length,1);
+    assert.equal(dispatches[0].ref,'main');
+    assert.equal(mails.length,0);
+    runs = [{id:10, run_number:1, run_attempt:1, status:'completed', conclusion:'failure',
+             display_title:'補跑郵戳同步 '+dispatches[0].inputs.watchdog_id}];
+    await checkSync(env,now+1);
+    await checkSync(env,now+2);
+    assert.equal(dispatches.length,1);
+    assert.equal(mails.length,1);
+    assert.match(mails[0].subject,/發現異常/);
+    runs.unshift({...runs[0],id:11,run_number:2,conclusion:'success',display_title:'定期同步郵戳並檢查資料'});
+    env.sqlite.prepare('INSERT INTO reports VALUES (1,?,?)').run(new Date(now).toISOString(),JSON.stringify({
+      run_id:'11',run_attempt:1,health:{checked_at:new Date(now).toISOString(),issues:[]}
+    }));
+    await checkSync(env,now+3);
+    assert.equal(mails.length,2);
+    assert.match(mails[1].subject,/已恢復正常/);
+    assert.equal(env.sqlite.prepare('SELECT count(*) count FROM sync_retry').get().count,0);
+  } finally {
+    globalThis.fetch = original;
+    env.sqlite.close();
+  }
+});
 test('venue review and coordinate source failures participate in incident notifications',()=>{
   for(const kind of ['missing-activity-location','ambiguous-activity-location','activity-location-source-recheck',
     'office-source-recheck','missing-office-address']) {
