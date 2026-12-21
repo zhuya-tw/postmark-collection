@@ -1,16 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { dueSlot, syncDecision, watchdogEnabled } from './sync-watchdog.mjs';
 
-const now = Date.parse('2026-12-17T09:52:00Z');
+const now = Date.parse('2026-12-17T10:07:00Z');
 const failed = {id:1, run_attempt:1, status:'completed', conclusion:'failure'};
 const successful = {...failed, id:2, conclusion:'success'};
 const report = {run_id:'2', run_attempt:1, health:{checked_at:'2026-12-17T09:40:00Z',issues:[]}};
 const episode = {id:'example', started:now-20*60_000};
 
 test('skip a normal overnight gap and wait 90 minutes before declaring a missed slot', () => {
-  assert.equal(new Date(dueSlot(Date.parse('2026-12-17T01:46:00Z'))).toISOString(), '2026-12-16T12:17:00.000Z');
-  assert.equal(new Date(dueSlot(Date.parse('2026-12-17T01:47:00Z'))).toISOString(), '2026-12-17T00:17:00.000Z');
+  const workflow = readFileSync(new URL('../.github/workflows/publish.yml', import.meta.url), 'utf8');
+  const [, cronMinute, hours] = workflow.match(/cron: '(\d+) ([\d,]+) \* \* \*'/);
+  const slots = hours.split(',').map(hour => Date.UTC(2026, 11, 17, Number(hour), Number(cronMinute)));
+  const grace = 90 * 60_000;
+  for (const [index, slot] of slots.entries()) {
+    const previous = slots[index - 1] ?? slots.at(-1) - 24 * 60 * 60_000;
+    assert.equal(dueSlot(slot + grace - 1), previous);
+    assert.equal(dueSlot(slot + grace), slot);
+  }
 });
 
 test('stale, failed and missing runs request a retry; an active sync does not', () => {

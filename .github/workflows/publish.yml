@@ -4,8 +4,8 @@ on:
   push:
     branches: [main, master]
   schedule:
-    # 台灣時間 08:17、12:17、16:17、20:17；GitHub 排程可能延遲。
-    - cron: '17 0,4,8,12 * * *'
+    # 台灣時間 08:33、12:33、16:33、20:33。備援依相同的時間判斷。
+    - cron: '33 0,4,8,12 * * *'
   workflow_dispatch:
     inputs:
       watchdog_id:
