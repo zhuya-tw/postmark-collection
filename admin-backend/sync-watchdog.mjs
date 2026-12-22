@@ -1,6 +1,7 @@
 import { alertItems, deliverNotifications, notificationReady, updateAlertState } from './notifications.mjs';
 
-const workflow = 'https://api.github.com/repos/zhuya-tw/postmark-collection/actions/workflows/publish.yml';
+const actions = 'https://api.github.com/repos/zhuya-tw/postmark-collection/actions';
+const workflow = '/workflows/publish.yml';
 const runsPage = 'https://github.com/zhuya-tw/postmark-collection/actions/workflows/publish.yml';
 const minute = 60_000;
 const day = 1440 * minute;
@@ -40,7 +41,7 @@ export function syncDecision(runs, report, episode, now) {
 }
 
 async function github(env, suffix, init = {}) {
-  return fetch(workflow + suffix, {
+  return fetch(actions + suffix, {
     ...init,
     headers: {
       Authorization: 'Bearer ' + env.SYNC_DISPATCH_TOKEN,
@@ -50,6 +51,24 @@ async function github(env, suffix, init = {}) {
     },
     signal: AbortSignal.timeout(15_000),
   });
+}
+
+async function excludeCoveredSchedules(env, runs, report) {
+  const relevant = [];
+  let foundCompleted = false;
+  for (const run of runs) {
+    if (!foundCompleted && report && run.event === 'schedule' && run.conclusion === 'success'
+        && String(run.id) !== String(report.run_id)) {
+      const response = await github(env, '/runs/' + run.id + '/attempts/' + run.run_attempt + '/jobs');
+      if (!response.ok) throw new Error('GitHub job listing unavailable');
+      const { jobs } = await response.json();
+      if (jobs.some(job => job.name === 'check-scheduled-slot' && job.steps?.some(step =>
+        step.name === '同一時段已由備援發布' && step.conclusion === 'success'))) continue;
+    }
+    foundCompleted ||= run.status === 'completed';
+    relevant.push(run);
+  }
+  return relevant;
 }
 
 export async function checkSync(env, now = Date.now()) {
@@ -62,10 +81,11 @@ export async function checkSync(env, now = Date.now()) {
   const report = saved ? JSON.parse(saved.payload) : null;
   let runs;
   try {
-    const response = await github(env, '/runs?branch=main&per_page=20');
+    const response = await github(env, workflow + '/runs?branch=main&per_page=20');
     if (!response.ok) throw new Error('GitHub run listing unavailable');
     runs = (await response.json()).workflow_runs;
     if (!Array.isArray(runs)) throw new Error('Invalid GitHub run listing');
+    runs = await excludeCoveredSchedules(env, runs, report);
   } catch {
     // Listing failures alone do not prove that a sync failed. A stale report
     // still needs one dispatch attempt, even if GitHub cannot list runs.
@@ -102,11 +122,11 @@ export async function checkSync(env, now = Date.now()) {
     await send([notice], retry ? 'https://github.com/zhuya-tw/postmark-collection/actions/runs/'+retry.id : runsPage);
     return;
   }
-  const id = crypto.randomUUID();
+  const id = dueSlot(now) + '-' + crypto.randomUUID();
   const reservation = await env.DB.prepare('INSERT OR IGNORE INTO sync_retry VALUES (1,?,?)').bind(id,now).run();
   if (!Number(reservation.meta?.changes ?? reservation.changes)) return;
   try {
-    const response = await github(env, '/dispatches', {method:'POST',body:JSON.stringify({ref:'main',inputs:{watchdog_id:id}})});
+    const response = await github(env, workflow + '/dispatches', {method:'POST',body:JSON.stringify({ref:'main',inputs:{watchdog_id:id}})});
     if (response.ok || response.status >= 500) return;
     // A definite rejection cannot have queued a run. Ambiguous connection
     // failures are checked by run title until the deadline instead.

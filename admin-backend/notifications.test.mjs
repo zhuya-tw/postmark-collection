@@ -22,7 +22,7 @@ const issue=(key='a')=>({key,text:'異常 '+key});
 test('watchdog dispatches once and sends a single failure notice followed by recovery', async () => {
   const env = {...environment(), SYNC_DISPATCH_TOKEN:'test-dispatch'};
   const original = globalThis.fetch;
-  const now = Date.parse('2026-12-17T09:52:00Z');
+  const now = Date.parse('2026-12-17T10:07:00Z');
   let runs = [], dispatches = [], mails = [];
   globalThis.fetch = async (url, options) => {
     if (url.endsWith('/dispatches')) {
@@ -30,6 +30,11 @@ test('watchdog dispatches once and sends a single failure notice followed by rec
       return new Response(null,{status:204});
     }
     if (url.includes('/runs?')) return Response.json({workflow_runs:runs});
+    if (url.endsWith('/runs/12/attempts/1/jobs')) {
+      return Response.json({jobs:[{name:'check-scheduled-slot',steps:[
+        {name:'同一時段已由備援發布',conclusion:'success'}
+      ]}]});
+    }
     assert.equal(url,'https://api.resend.com/emails');
     mails.push(JSON.parse(options.body));
     return Response.json({id:'mail-'+mails.length});
@@ -54,6 +59,13 @@ test('watchdog dispatches once and sends a single failure notice followed by rec
     assert.equal(mails.length,2);
     assert.match(mails[1].subject,/已恢復正常/);
     assert.equal(env.sqlite.prepare('SELECT count(*) count FROM sync_retry').get().count,0);
+    runs.unshift({...runs[0],id:12,run_number:3,event:'schedule'});
+    await checkSync(env,now+4);
+    assert.equal(dispatches.length,1);
+    assert.equal(mails.length,2);
+    await checkSync(env,now+4*60*60_000);
+    assert.equal(dispatches.length,2);
+    assert.equal(mails.length,2);
   } finally {
     globalThis.fetch = original;
     env.sqlite.close();

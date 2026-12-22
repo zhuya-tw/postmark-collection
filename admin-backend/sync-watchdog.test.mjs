@@ -11,8 +11,9 @@ const episode = {id:'example', started:now-20*60_000};
 
 test('skip a normal overnight gap and wait 90 minutes before declaring a missed slot', () => {
   const workflow = readFileSync(new URL('../.github/workflows/publish.yml', import.meta.url), 'utf8');
-  const [, cronMinute, hours] = workflow.match(/cron: '(\d+) ([\d,]+) \* \* \*'/);
-  const slots = hours.split(',').map(hour => Date.UTC(2026, 11, 17, Number(hour), Number(cronMinute)));
+  const slots = Array.from(workflow.matchAll(/cron: '(\d+) (\d+) \* \* \*'/g), ([, minute, hour]) =>
+    Date.UTC(2026, 11, 17, Number(hour), Number(minute)));
+  assert.equal(slots.length, 4);
   const grace = 90 * 60_000;
   for (const [index, slot] of slots.entries()) {
     const previous = slots[index - 1] ?? slots.at(-1) - 24 * 60 * 60_000;
