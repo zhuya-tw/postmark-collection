@@ -38,6 +38,37 @@ class UpdateHealthTest(unittest.TestCase):
             result = updater.run_source('stamps', ['ignored'])
         self.assertEqual(result, dict(status='ok', attempts=2))
 
+    def test_office_conflict_reaches_private_health_and_clears_on_recovery(self):
+        office = '測試郵局'
+        self.snapshot['items'][0]['date'] = '2020-01-01'
+        updater.atomic_write('stamps', self.snapshot)
+        updater.atomic_write('commemorative', dict(items=[]))
+        updater.atomic_write('scenic', dict(items=[dict(id='scenic-1', title='測試風景戳',
+            office=office, date='2020-01-01', image_url='https://www.post.gov.tw/image.jpg')]))
+        state = {'conflict': True}
+        def refresh(*args):
+            failed = state['conflict']
+            updater.atomic_write('offices',dict(offices={office:dict(address='100001 臺北市測試路1號',refresh_failed=failed)}))
+            private = self.root / '.private'
+            private.mkdir(exist_ok=True)
+            (private/'office-source-checks.json').write_text(json.dumps([dict(name=office,
+                status='conflict' if failed else 'verified',
+                failures=[dict(url='https://www.post.gov.tw/address',kind='address-conflict',attempt=1)] if failed else [])]), encoding='utf-8')
+            return dict(status='ok',attempts=1)
+        with patch.multiple(updater,ROOT=self.root,SOURCES=[('offices',[])]), \
+             patch.object(updater,'run_source',side_effect=refresh):
+            updater.main()
+            health=json.loads((self.root/'.private/health.json').read_text(encoding='utf-8'))
+            self.assertTrue(health['requires_attention'])
+            self.assertEqual(health['issues'][0]['kind'],'office-source-conflict')
+            self.assertEqual(health['source_checks'][0]['status'],'conflict')
+            self.assertNotIn('source_checks',updater.read('offices'))
+            state['conflict']=False
+            updater.main()
+            health=json.loads((self.root/'.private/health.json').read_text(encoding='utf-8'))
+            self.assertFalse(health['requires_attention'])
+            self.assertEqual(health['source_checks'][0]['status'],'verified')
+
     def test_only_named_recipient_gets_official_address(self):
         self.snapshot['items'][0].update(recipient='阿里山郵局', address='')
         self.snapshot['items'].append(dict(id='unknown', recipient='', address='', venue_note='阿里山郵局'))

@@ -73,7 +73,7 @@ test('watchdog dispatches once and sends a single failure notice followed by rec
 });
 test('venue review and coordinate source failures participate in incident notifications',()=>{
   for(const kind of ['missing-activity-location','ambiguous-activity-location','activity-location-source-recheck',
-    'office-source-recheck','missing-office-address']) {
+    'office-source-recheck','office-source-conflict','missing-office-address']) {
     const items=alertItems({issues:[{source:'stamps',id:'post-1',title:'活動',kind}]},'success');
     assert.equal(items.length,1);assert.match(items[0].text,/活動/);
   }

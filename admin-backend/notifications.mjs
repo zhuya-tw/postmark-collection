@@ -1,7 +1,7 @@
 const CRITICAL = new Set(['mailing-format-unrecognized','mailing-field-contamination',
   'recipient-contains-address','postcode-conflict','ambiguous-postcode','unresolved-mailing-recipient',
   'missing-mailing-information','missing-postcode','missing-activity-location',
-  'ambiguous-activity-location','activity-location-source-recheck','office-source-recheck','missing-office-address']);
+  'ambiguous-activity-location','activity-location-source-recheck','office-source-recheck','office-source-conflict','missing-office-address']);
 const ADMIN = 'https://postmark-admin.joas0123.workers.dev/admin';
 const LABELS = {'mailing-format-unrecognized':'公告收件格式無法解析','mailing-field-contamination':'收件欄位內容混用',
   'recipient-contains-address':'收件人與地址未拆分','postcode-conflict':'郵遞區號與官方資料不一致',
@@ -9,7 +9,7 @@ const LABELS = {'mailing-format-unrecognized':'公告收件格式無法解析','
   'missing-mailing-information':'收件資訊缺漏','missing-postcode':'郵遞區號尚未查證',
   'missing-activity-location':'活動座標尚待核對','ambiguous-activity-location':'活動場地對到多個位置',
   'activity-location-source-recheck':'活動座標查詢來源暫時失敗','office-source-recheck':'官方局所地址來源需要核對',
-  'missing-office-address':'設置局所地址缺漏'};
+  'missing-office-address':'設置局所地址缺漏','office-source-conflict':'官方地址資料出現衝突'};
 const changes = result => Number(result.meta?.changes ?? result.changes ?? 0);
 
 export async function ensureNotifications(env) {

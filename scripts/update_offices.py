@@ -115,7 +115,14 @@ def update():
             offices[norm] = record
     path = ROOT / 'data' / 'offices.json'
     previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-    offices.update(refresh_special_offices(previous.get('offices', {})))
+    diagnostics = []
+    offices.update(refresh_special_offices(previous.get('offices', {}), diagnostics))
+    private = ROOT / '.private'
+    private.mkdir(exist_ok=True)
+    checks_file = private / 'office-source-checks.json'
+    checks_temp = checks_file.with_suffix('.tmp')
+    checks_temp.write_text(json.dumps(diagnostics, ensure_ascii=False), encoding='utf-8')
+    checks_temp.replace(checks_file)
     items = json.loads((ROOT / 'data' / 'commemorative.json').read_text(encoding='utf-8'))['items']
 
     def placements(item):

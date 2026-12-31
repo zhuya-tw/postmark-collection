@@ -5,9 +5,11 @@ from io import BytesIO
 import csv
 import json
 import re
+import time
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from pypdf import PdfReader
+from requests.exceptions import ChunkedEncodingError, ConnectionError, HTTPError, SSLError, Timeout
 from update_stamps import get, BeautifulSoup, ROOT, SESSION
 
 AGENCY_URL = 'https://www.post.gov.tw/post/internet/I_location/index.jsp'
@@ -110,42 +112,82 @@ def refresh_agencies(previous, checked):
                 result[key] = {**previous[key],'refresh_failed':True}
     return result
 
-def verify_special_source(saved):
-    sources = [saved.get('primary_source') or dict(url=saved['source_url'], terms=saved['verification_terms']),
-               *saved.get('verification_sources', [])]
-    for source in sources:
+def fetch_source(source, failures, deadline):
+    for attempt in range(1, 4):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            failures.append(dict(url=source['url'], kind='retry-budget-exhausted', attempt=attempt))
+            raise Timeout('Source verification time budget exhausted')
         try:
             if source.get('format') == 'pdf':
-                response = SESSION.get(source['url'], timeout=15)
+                response = SESSION.get(source['url'], timeout=min(15, remaining))
                 response.raise_for_status()
+                return response
+            return get(source['url'], timeout=min(15, remaining))
+        except (Timeout, ConnectionError, ChunkedEncodingError, HTTPError) as error:
+            status = error.response.status_code if error.response is not None else None
+            kind = ('http-error' if status is not None else
+                    'tls-error' if isinstance(error, SSLError) else
+                    'timeout' if isinstance(error, Timeout) else 'connection-error')
+            failure = dict(url=source['url'], kind=kind, attempt=attempt)
+            if status is not None:
+                failure['http_status'] = status
+            failures.append(failure)
+            temporary = (isinstance(error, (Timeout, ConnectionError, ChunkedEncodingError)) and not isinstance(error, SSLError)
+                         or status in (408, 429, 500, 502, 503, 504))
+            if not temporary or attempt == 3:
+                raise
+            time.sleep(min(attempt, max(0, deadline - time.monotonic())))
+
+
+def verify_special_source(saved, failures=None, deadline=None):
+    if failures is None:
+        failures = []
+    if deadline is None:
+        deadline = time.monotonic() + 45
+    sources = [saved.get('primary_source') or dict(url=saved['source_url'], terms=saved['verification_terms']),
+               *saved.get('verification_sources', [])]
+    for index, source in enumerate(sources):
+        # Reserve time for official fallbacks, including their required evidence.
+        source_deadline = time.monotonic() + max(0, deadline - time.monotonic()) / (len(sources) - index)
+        try:
+            if source.get('format') == 'pdf':
+                response = fetch_source(source, failures, source_deadline)
                 if len(response.content) > 10_000_000:
                     raise ValueError('官方名錄過大')
                 text = normalize('\n'.join(page.extract_text() or ''
                     for page in PdfReader(BytesIO(response.content)).pages))
             else:
-                text = normalize(BeautifulSoup(get(source['url'], timeout=15), 'html.parser').get_text(' ', strip=True))
+                text = normalize(BeautifulSoup(fetch_source(source, failures, source_deadline), 'html.parser').get_text(' ', strip=True))
             terms = [normalize(term) for term in source['terms']]
             if source.get('record_pattern'):
                 blocks = re.findall(source['record_pattern'],text)
                 if blocks and not any(all(term in block for term in terms) for block in blocks):
                     raise SourceConflict('官方指定收件紀錄與已核對地址不一致')
             if not terms or not all(term and term in text for term in terms):
+                failures.append(dict(url=source['url'], kind='content-mismatch', attempt=1))
                 continue
             if source.get('window') and not any(all(term in text[pos:pos+source['window']] for term in terms)
                     for pos in (m.start() for m in re.finditer(re.escape(terms[0]), text))):
+                failures.append(dict(url=source['url'], kind='record-mismatch', attempt=1))
                 continue
             for required in source.get('requires',[]):
                 verify_special_source(dict(source_url=required['url'],verification_terms=required['terms'],
-                    verification_sources=[], primary_source=required))
+                    verification_sources=[], primary_source=required), failures, source_deadline)
             return source['url']
         except SourceConflict:
+            failures.append(dict(url=source['url'], kind='address-conflict', attempt=1))
             raise
-        except Exception:
+        except (Timeout, ConnectionError, ChunkedEncodingError, HTTPError):
+            continue
+        except Exception as error:
+            failures.append(dict(url=source['url'], kind='parse-or-validation-error', attempt=1,
+                                 error_type=type(error).__name__))
             continue
     raise ValueError('特殊設置地址的官方來源均未通過核對')
 
 
-def refresh_special_offices(previous):
+def refresh_special_offices(previous, diagnostics=None):
     result = {}
     checked = datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
     config = json.loads((ROOT / 'data' / 'special_offices.json').read_text(encoding='utf8'))
@@ -153,12 +195,20 @@ def refresh_special_offices(previous):
     def refresh_config(pair):
         name, saved = pair
         record = {key: value for key, value in saved.items() if key not in ('verification_terms','verification_sources','primary_source')}
+        check = dict(name=name, status='verified', failures=[])
         try:
-            record['source_url'] = verify_special_source(saved)
+            record['source_url'] = verify_special_source(saved, check['failures'])
             record['checked_at'] = checked
-        except Exception:
+        except SourceConflict:
+            check['status'] = 'conflict'
             record = {**previous.get(normalize(name), record), 'refresh_failed': True}
-        return normalize(name),record
+        except Exception:
+            check['status'] = 'failed'
+            record = {**previous.get(normalize(name), record), 'refresh_failed': True}
+        return normalize(name),record,check
     with ThreadPoolExecutor(max_workers=3) as pool:
-        result.update(pool.map(refresh_config,config.items()))
+        for name, record, check in pool.map(refresh_config, config.items()):
+            result[name] = record
+            if diagnostics is not None:
+                diagnostics.append(check)
     return result

@@ -8,9 +8,81 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from special_locations import parse_agencies, refresh_special_offices, verify_special_source, refresh_agencies, parse_agency_csv, AGENCIES, AGENCY_CSV, SourceConflict
 from update_catalogs import scenic_relocation
+from requests import Response
+from requests.exceptions import Timeout, ConnectionError, HTTPError, SSLError
 
 
 class SpecialLocationsTest(unittest.TestCase):
+    def test_temporary_failures_retry_and_recovery_keeps_private_diagnostics(self):
+        saved = dict(source_url='https://www.post.gov.tw/address', verification_terms=['地址'])
+        response = Response()
+        response.status_code = 503
+        failures = []
+        with patch('special_locations.get', side_effect=[Timeout('PRIVATE_DETAIL'),
+                   HTTPError('PRIVATE_DETAIL', response=response), '地址']) as fetch, \
+             patch('special_locations.time.sleep') as sleep:
+            self.assertEqual(verify_special_source(saved, failures), saved['source_url'])
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual([failure['kind'] for failure in failures], ['timeout', 'http-error'])
+        self.assertEqual(failures[1]['http_status'], 503)
+        self.assertNotIn('PRIVATE_DETAIL', str(failures))
+
+    def test_exhausted_connection_retries_can_use_official_backup(self):
+        saved = dict(source_url='https://www.post.gov.tw/primary', verification_terms=['地址'],
+                     verification_sources=[dict(url='https://www.post.gov.tw/backup', terms=['地址'])])
+        failures = []
+        with patch('special_locations.get', side_effect=[ConnectionError('offline')] * 3 + ['地址']) as fetch, \
+             patch('special_locations.time.sleep'):
+            self.assertEqual(verify_special_source(saved, failures), saved['verification_sources'][0]['url'])
+        self.assertEqual(fetch.call_count, 4)
+        self.assertEqual(len(failures), 3)
+
+    def test_permanent_http_tls_and_content_errors_do_not_retry(self):
+        saved = dict(source_url='https://www.post.gov.tw/address', verification_terms=['地址'])
+        response = Response()
+        response.status_code = 404
+        for result in (HTTPError(response=response), SSLError('certificate'), '首頁'):
+            with self.subTest(result=type(result).__name__), \
+                 patch('special_locations.get', side_effect=[result]) as fetch, \
+                 patch('special_locations.time.sleep') as sleep:
+                with self.assertRaises(ValueError):
+                    verify_special_source(saved)
+                self.assertEqual(fetch.call_count, 1)
+                sleep.assert_not_called()
+
+    def test_retry_budget_bounds_requests(self):
+        saved = dict(source_url='https://www.post.gov.tw/address', verification_terms=['地址'])
+        failures = []
+        with patch('special_locations.time.monotonic', return_value=100), \
+             patch('special_locations.get') as fetch:
+            with self.assertRaises(ValueError):
+                verify_special_source(saved, failures, deadline=99)
+        fetch.assert_not_called()
+        self.assertEqual(failures[0]['kind'], 'retry-budget-exhausted')
+
+    def test_pdf_download_also_retries_temporary_error(self):
+        saved = dict(source_url='https://www.post.gov.tw/list.pdf', verification_terms=['地址'],
+                     primary_source=dict(url='https://www.post.gov.tw/list.pdf',format='pdf',terms=['地址']))
+        response = SimpleNamespace(content=b'pdf', raise_for_status=lambda:None)
+        reader = SimpleNamespace(pages=[SimpleNamespace(extract_text=lambda:'地址')])
+        with patch('special_locations.SESSION.get',side_effect=[Timeout(), response]) as fetch, \
+             patch('special_locations.PdfReader',return_value=reader), patch('special_locations.time.sleep'):
+            self.assertEqual(verify_special_source(saved), saved['source_url'])
+        self.assertEqual(fetch.call_count, 2)
+
+    def test_conflict_is_recorded_separately_and_not_written_to_public_office(self):
+        previous = {'郵政博物館': dict(name='郵政博物館',address='100056 臺北市重慶南路2段45號')}
+        diagnostics = []
+        with patch('special_locations.refresh_agencies',return_value={}), \
+             patch('special_locations.verify_special_source',side_effect=SourceConflict('PRIVATE_DETAIL')):
+            result = refresh_special_offices(previous, diagnostics)
+        self.assertEqual(next(check for check in diagnostics if check['name']=='郵政博物館')['status'],'conflict')
+        self.assertEqual(result['郵政博物館']['address'], previous['郵政博物館']['address'])
+        self.assertTrue(result['郵政博物館']['refresh_failed'])
+        self.assertNotIn('failures',result['郵政博物館'])
+        self.assertNotIn('PRIVATE_DETAIL',str(result))
+
     def test_agency_csv_and_targeted_html_are_independent_fallbacks(self):
         import csv,io
         data=io.StringIO(); writer=csv.writer(data)

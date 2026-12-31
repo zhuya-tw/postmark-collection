@@ -16,7 +16,7 @@ CRITICAL_MAILING_ISSUES = {'mailing-format-unrecognized', 'mailing-field-contami
                           'recipient-contains-address', 'postcode-conflict', 'ambiguous-postcode',
                           'unresolved-mailing-recipient', 'missing-mailing-information', 'missing-postcode',
                           'missing-activity-location', 'ambiguous-activity-location', 'activity-location-source-recheck',
-                          'office-source-recheck', 'missing-office-address'}
+                          'office-source-recheck', 'office-source-conflict', 'missing-office-address'}
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
@@ -146,6 +146,7 @@ def audit():
     def add(source, item, kind):
         issues.append(dict(source=source, id=item['id'], title=item['title'], kind=kind))
     office_data = read('offices')
+    conflicts = {normalize(check['name']) for check in office_source_checks() if check['status'] == 'conflict'}
     location_file = DATA / 'activity_locations.json'
     if office_data.get('mailing_discovery', {}).get('failed_sources'):
         add('offices', dict(id='mailing-discovery', title='官方收件地址自動查找來源'), 'office-source-recheck')
@@ -164,7 +165,7 @@ def audit():
             if source == 'scenic' and normalize(item['office']) not in office_data['offices']:
                 add(source, item, 'missing-office-address')
             if source == 'scenic' and (item.get('office_refresh_failed') or office_data['offices'].get(normalize(item['office']), {}).get('refresh_failed')):
-                add(source, item, 'office-source-recheck')
+                add(source, item, 'office-source-conflict' if normalize(item['office']) in conflicts else 'office-source-recheck')
             if source == 'commemorative':
                 placement = office_data['commemorative'].get(item['id'], {})
                 if placement.get('status') != 'verified' or placement.get('refresh_failed'):
@@ -174,7 +175,7 @@ def audit():
                     add(source, item, issue)
                 recipient_office = office_data['offices'].get(normalize(item.get('recipient', '')), {})
                 if recipient_office.get('refresh_failed'):
-                    add(source, item, 'office-source-recheck')
+                    add(source, item, 'office-source-conflict' if normalize(item.get('recipient', '')) in conflicts else 'office-source-recheck')
                 if date.fromisoformat(item['date']) >= today and not is_current_location(item, locations.get(item['id'])):
                     status = location_data.get('checks', {}).get(item['id'])
                     add(source, item, {'conflict':'ambiguous-activity-location',
@@ -215,7 +216,14 @@ def run_source(name, command):
     return dict(status='retained', attempts=2, error=last_error)
 
 
+def office_source_checks():
+    path = ROOT / '.private' / 'office-source-checks.json'
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
+
+
 def main():
+    checks_file = ROOT / '.private' / 'office-source-checks.json'
+    checks_file.unlink(missing_ok=True)
     results = {}
     for name, command in SOURCES:
         results[name] = run_source(name, command)
@@ -224,7 +232,7 @@ def main():
     issues = audit()
     checked_at = datetime.now(ZoneInfo('Asia/Taipei')).isoformat(timespec='seconds')
     retained = [name for name, result in results.items() if result['status'] == 'retained']
-    health = dict(checked_at=checked_at, sources=results, issues=issues,
+    health = dict(checked_at=checked_at, sources=results, issues=issues, source_checks=office_source_checks(),
                   requires_attention=any(issue['kind'] in CRITICAL_MAILING_ISSUES for issue in issues),
                   status='retained' if retained else 'attention' if issues else 'ok')
     target = ROOT / '.private' / 'health.json'

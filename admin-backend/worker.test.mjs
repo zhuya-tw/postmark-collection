@@ -113,6 +113,32 @@ test('report upload is write-only, validates token, and preserves newer reports'
   env.sqlite.close();
 });
 
+test('source diagnostics remain owner-only and survive a later healthy report', async () => {
+  const env = environment();
+  const stamp = new Date().toISOString();
+  const checks = [{name:'測試郵局',status:'conflict',failures:[
+    {url:'https://www.post.gov.tw/source',kind:'address-conflict',attempt:1}
+  ]}];
+  const payload = {health:{checked_at:stamp,issues:[],sources:{},status:'attention',source_checks:checks},
+    counts:{stamps:1,commemorative:1,scenic:1},run_id:'123',run_attempt:1};
+  const send = value => worker.fetch(request('/api/report',{method:'POST',
+    headers:{Authorization:'Bearer '+env.REPORT_TOKEN},body:JSON.stringify(value)}),env);
+  assert.equal((await send(payload)).status,200);
+  assert.equal((await send(payload)).status,200);
+  const healthy=structuredClone(payload);healthy.health.checked_at=new Date(Date.now()+1000).toISOString();
+  healthy.health.status='ok';healthy.health.source_checks=[];healthy.run_id='124';
+  assert.equal((await send(healthy)).status,200);
+  assert.equal((await worker.fetch(request('/api/dashboard'),env)).status,401);
+  assert.equal((await worker.fetch(request('/api/source-history'),env)).status,404);
+  await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await sha(hex('a')),ownerId,Date.now()+60000).run();
+  const response=await worker.fetch(request('/api/dashboard',{headers:{Cookie:'__Host-pm_session='+hex('a')}}),env);
+  const data=await response.json();
+  assert.deepEqual(data.report.health.source_checks,[]);
+  assert.equal(data.source_history.length,1);
+  assert.deepEqual(data.source_history[0].checks,checks);
+  env.sqlite.close();
+});
+
 test('view collection has no public read API, deduplicates retries, and hashes visitors', async () => {
   const env = environment();
   const event = {id: 'a'.repeat(32), visitor: 'b'.repeat(32), page: 'scenic'};
